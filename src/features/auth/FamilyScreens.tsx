@@ -107,6 +107,16 @@ export function ChildDetails() {
     <Page>
       <PageTitle>{child.nickname}</PageTitle>
       <p className="text-lg">{t('auth.ageBandValue', { band: child.age_band })}</p>
+      <nav aria-label={t('plan.dailyLife')} className="flex flex-col gap-3">
+        <BigLink to={`/account/child/${childId}/plan`}>
+          <span aria-hidden="true">🧭</span>
+          {t('plan.linkToday')}
+        </BigLink>
+        <BigLink to={`/account/child/${childId}/routines`} variant="secondary">
+          <span aria-hidden="true">✅</span>
+          {t('plan.linkRoutines')}
+        </BigLink>
+      </nav>
       <ChildSummary childId={childId} nickname={child.nickname} isOwner={isOwner} />
       <GuardianList childId={childId} guardians={guardians} isOwner={isOwner} onChange={reload} />
       <ChildDevices childId={childId} isOwner={isOwner} myId={session.user.id} />

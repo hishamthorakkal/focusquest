@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { demoProgress, type MetricUnit } from '../../demo/fixtures';
-import { Page, PageTitle } from '../../components/ui';
+import { BigLink, Page, PageTitle } from '../../components/ui';
 import { ParentRewards } from '../rewards/ParentRewards';
 
 // The real parent area sits behind adult sign-in (plan 15.1). This demo shows only made-up figures.
@@ -43,6 +43,14 @@ export function ParentDemo() {
         </tbody>
       </table>
       <ParentRewards />
+      <section className="flex flex-col gap-3">
+        <h2 className="text-2xl font-bold">{t('card.demoTitle')}</h2>
+        <p>{t('card.demoBody')}</p>
+        <BigLink to="/parent/card/morning" variant="secondary">
+          <span aria-hidden="true">🖨️</span>
+          {t('card.demoLink')}
+        </BigLink>
+      </section>
       <section className="rounded-xl bg-white p-4">
         <h2 className="text-xl font-bold">{t('parent.coaching')}</h2>
         <p>{t('parent.coachingBody')}</p>

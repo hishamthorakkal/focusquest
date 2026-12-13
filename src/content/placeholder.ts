@@ -17,3 +17,20 @@ export const placeholderMission: { interventionId: string; kind: ContentKind; bo
     coins: 10,
   },
 };
+
+// Week 7 prototype for the mobile transition programme (plan section 6): an advance reminder, a
+// predictable ending and an offline alternative. Placeholder wording, pending review like the above.
+export const placeholderScreenEnd: { interventionId: string; kind: ContentKind; body: ContentBody } = {
+  interventionId: 'PLACEHOLDER_SCREEN_END',
+  kind: 'mission',
+  body: {
+    title: { en: 'Switching off kindly', ml: 'സ്ക്രീൻ സൗമ്യമായി നിർത്താം' },
+    steps: [
+      { en: 'When you hear the 5-minute reminder, find a good place to stop', ml: '5 മിനിറ്റ് ഓർമ്മപ്പെടുത്തൽ കേൾക്കുമ്പോൾ, നിർത്താൻ നല്ലൊരു ഇടം കണ്ടെത്തൂ' },
+      { en: 'Put the device in its resting place', ml: 'ഉപകരണം അതിന്റെ വിശ്രമ സ്ഥലത്ത് വയ്ക്കൂ' },
+      { en: 'Choose something to do with your hands', ml: 'കൈകൊണ്ട് ചെയ്യാവുന്ന ഒരു കാര്യം തിരഞ്ഞെടുക്കൂ' },
+    ],
+    ageBands: ['7-8', '9-10'],
+    coins: 10,
+  },
+};

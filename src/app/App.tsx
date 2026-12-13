@@ -14,6 +14,9 @@ import { AcceptInvite, ChildDetails } from '../features/auth/FamilyScreens';
 import { LinkDevice } from '../features/devices/DeviceScreens';
 import { Setup } from '../features/onboarding/Setup';
 import { ContentReview } from '../features/review/ContentReview';
+import { TodayPlan } from '../features/plans/TodayPlan';
+import { ParentRoutines } from '../features/routines/ParentRoutines';
+import { DemoRoutineCard, RoutineCardPage } from '../features/routines/RoutineCard';
 import {
   Account,
   ForgotPassword,
@@ -32,7 +35,7 @@ function SiteLayout() {
       <DemoBanner />
       <RecoveryRedirect />
       <Outlet />
-      <footer className="flex flex-wrap justify-center gap-2 px-4 py-4">
+      <footer className="flex flex-wrap justify-center gap-2 px-4 py-4 print:hidden">
         <Link to="/" className={link}>
           {t('nav.start')}
         </Link>
@@ -63,6 +66,7 @@ export function AppRoutes() {
           <Route path="done" element={<SessionEnd />} />
         </Route>
         <Route path="parent" element={<ParentDemo />} />
+        <Route path="parent/card/:name" element={<DemoRoutineCard />} />
         <Route path="signin" element={<SignIn />} />
         <Route path="signup" element={<SignUp />} />
         <Route path="forgot" element={<ForgotPassword />} />
@@ -70,6 +74,9 @@ export function AppRoutes() {
         <Route path="account" element={<Account />} />
         <Route path="account/child/:childId" element={<ChildDetails />} />
         <Route path="account/child/:childId/setup" element={<Setup />} />
+        <Route path="account/child/:childId/plan" element={<TodayPlan />} />
+        <Route path="account/child/:childId/routines" element={<ParentRoutines />} />
+        <Route path="account/child/:childId/routines/:routineId/print" element={<RoutineCardPage />} />
         <Route path="invite/:token" element={<AcceptInvite />} />
         <Route path="link-device" element={<LinkDevice />} />
         <Route path="review" element={<ContentReview />} />

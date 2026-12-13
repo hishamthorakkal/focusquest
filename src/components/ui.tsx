@@ -60,7 +60,7 @@ export function PageTitle({ children }: { children: ReactNode }) {
 export function DemoBanner() {
   const { t } = useTranslation();
   return (
-    <header className="bg-accent px-4 py-2 text-center text-sm font-semibold">
+    <header className="bg-accent px-4 py-2 text-center text-sm font-semibold print:hidden">
       <p>{t('demo.banner')}</p>
     </header>
   );

@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { useSettings } from '../../app/settings';
 import { avatarCatalogue, type MenuItem, type RewardRequest } from '../../engine/rewards';
 import { Page, PageTitle } from '../../components/ui';
-import { GuideIcon } from '../child/ChildScreens';
+import { GuideIcon, useServerCoins } from '../child/ChildScreens';
 import { useRewards } from './RewardsProvider';
 
 const smallButton = 'min-h-14 rounded-xl px-4 py-2 text-lg font-bold';
@@ -23,6 +23,24 @@ export function Treasure() {
   const label = useRewardLabel();
   const guide = t(`themes.${settings.theme}.guide`);
   const pending = state.requests.filter((r) => r.status === 'pending');
+  const server = useServerCoins();
+
+  // A linked device shows the coins stored for the child. Spending them is not on the server yet.
+  if (server) {
+    return (
+      <Page>
+        <PageTitle>{t('rewards.title')}</PageTitle>
+        <div className="flex items-center gap-5 rounded-2xl bg-accent px-5 py-4">
+          <GuideIcon />
+          <p className="text-3xl font-bold">
+            <span aria-hidden="true">🪙 </span>
+            {t('rewards.coins', { count: server.coins })}
+          </p>
+        </div>
+        <p className="text-xl">{t('rewards.spendingSoon')}</p>
+      </Page>
+    );
+  }
 
   return (
     <Page>

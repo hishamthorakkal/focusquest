@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { Link, Outlet, useOutletContext } from 'react-router-dom';
 import { useLinkedChild, type LinkedChild } from '../devices/useLinkedChild';
 import { DeviceUnlinked } from '../devices/DeviceScreens';
@@ -9,12 +9,36 @@ import { demoChild } from '../../demo/fixtures';
 import { BigLink, Page, PageTitle } from '../../components/ui';
 import { avatarCatalogue } from '../../engine/rewards';
 import { useRewards } from '../rewards/RewardsProvider';
+import { useAuth } from '../auth/AuthProvider';
+
+// On a linked device the coin balance is the server's ledger (plan 15.2); the demo keeps its in-memory one.
+const ServerCoinsContext = createContext<{ coins: number; refresh: () => void } | null>(null);
+export const useServerCoins = () => useContext(ServerCoinsContext);
 
 // Consistent navigation on every child screen: Home on the left, Finish for today on the right.
 export function ChildLayout() {
   const { t } = useTranslation();
   const { coins } = useRewards();
+  const { client } = useAuth();
   const linked = useLinkedChild();
+  const isLinked = linked.state === 'linked';
+  const [serverCoins, setServerCoins] = useState(0);
+  const [coinsVersion, setCoinsVersion] = useState(0);
+  useEffect(() => {
+    if (!client || !isLinked) return;
+    let active = true;
+    void client
+      .from('coin_ledger')
+      .select('amount')
+      .then(({ data }) => {
+        if (active && data) setServerCoins((data as { amount: number }[]).reduce((sum, row) => sum + row.amount, 0));
+      });
+    return () => {
+      active = false;
+    };
+  }, [client, isLinked, coinsVersion]);
+  const server = useMemo(() => (isLinked ? { coins: serverCoins, refresh: () => setCoinsVersion((n) => n + 1) } : null), [isLinked, serverCoins]);
+  const shownCoins = server ? server.coins : coins;
   const { settings, update } = useSettings();
   const profileTheme = linked.state === 'linked' ? linked.theme : null;
   // A linked device shows the world chosen in the child's profile.
@@ -25,22 +49,22 @@ export function ChildLayout() {
   if (linked.state === 'loading') return null;
   if (linked.state === 'unlinked') return <DeviceUnlinked />;
   return (
-    <>
+    <ServerCoinsContext.Provider value={server}>
       <nav aria-label={t('app.name')} className="flex flex-wrap items-center justify-between gap-3 bg-primary px-4 py-3">
         <Link to="/child" className={navLink}>
           <span aria-hidden="true">🏠 </span>
           {t('nav.home')}
         </Link>
         {/* The treasure sits in the nav bar so the home screen keeps exactly three primary actions (plan section 3). */}
-        <Link to="/child/treasure" className={navLink} aria-label={t('rewards.navLabel', { count: coins })}>
-          <span aria-hidden="true">🪙 {coins}</span>
+        <Link to="/child/treasure" className={navLink} aria-label={t('rewards.navLabel', { count: shownCoins })}>
+          <span aria-hidden="true">🪙 {shownCoins}</span>
         </Link>
         <Link to="/child/done" className={navLink}>
           {t('nav.finish')}
         </Link>
       </nav>
       <Outlet context={linked} />
-    </>
+    </ServerCoinsContext.Provider>
   );
 }
 
