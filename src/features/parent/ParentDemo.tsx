@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { demoProgress, type MetricUnit } from '../../demo/fixtures';
 import { BigLink, Page, PageTitle } from '../../components/ui';
@@ -54,6 +55,9 @@ export function ParentDemo() {
       <section className="rounded-xl bg-white p-4">
         <h2 className="text-xl font-bold">{t('parent.coaching')}</h2>
         <p>{t('parent.coachingBody')}</p>
+        <Link to="/parent/academy" className="font-semibold underline">
+          {t('academy.demoLink')}
+        </Link>
       </section>
     </Page>
   );

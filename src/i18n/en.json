@@ -406,7 +406,11 @@
     "nothingToday": "Nothing is planned for today. That's okay!",
     "couldNotLoad": "Today's adventure can't be loaded right now.",
     "doneToday": "done today",
-    "offlineIdeas": "Ideas away from the screen"
+    "offlineIdeas": "Ideas away from the screen",
+    "offlineIntro": "Do this away from the screen:",
+    "offlineDone": "We did it!",
+    "offlineWaiting": "Great! A grown-up will add your coins.",
+    "offlineConfirmed": "Done, and your coins are in your treasure."
   },
   "plan": {
     "dailyLife": "Plans and routines",
@@ -421,7 +425,13 @@
     "save": "Save today's plan",
     "saved": "Today's plan is saved. The child's device shows it next time it opens the adventure.",
     "tooManyChanges": "Today's plan has been changed many times already. Try again tomorrow.",
-    "backToChild": "Back to {{name}}'s page"
+    "backToChild": "Back to {{name}}'s page",
+    "offlineTitle": "Offline practice today",
+    "offlineIntro": "The app cannot see practice away from the screen, so its coins are added when you confirm it happened.",
+    "childSaysDone": "your child says it's done",
+    "confirm": "Confirm it happened (+{{count}} coins)",
+    "confirmed": "Confirmed. {{count}} coins added.",
+    "coinsAdded": "Coins added"
   },
   "parentRoutines": {
     "title": "{{name}}'s routines",
@@ -456,6 +466,31 @@
     "demoBody": "Picture checklists to print for the fridge or school bag. Suggested routines, including homework start and screen time ending.",
     "demoLink": "See the cards"
   },
+  "academy": {
+    "title": "Parent Academy",
+    "intro": "Short weekly lessons, each with one thing to practise during the week.",
+    "none": "No reviewed lessons are available yet.",
+    "weekTitle": "Week {{week}}: {{title}}",
+    "week": "Week {{week}}",
+    "status": {
+      "notStarted": "not started",
+      "started": "started",
+      "completed": "read"
+    },
+    "practiceTitle": "This week's practice",
+    "markRead": "I've read this lesson",
+    "read": "You've read this lesson.",
+    "howWasPractice": "How did this week's practice go?",
+    "practice": {
+      "tried": "We tried it",
+      "notYet": "Not yet",
+      "hard": "It was hard"
+    },
+    "hardNote": "That's useful to know. Practice often takes a few tries. If things feel hard most days, a professional can help.",
+    "notTherapy": "These lessons support you; they are not a replacement for professional advice or therapy.",
+    "demoNote": "Demo lesson with placeholder wording that has not been reviewed. Nothing here is saved.",
+    "demoLink": "Try a Parent Academy lesson (demo)"
+  },
   "feelingsLog": {
     "title": "Recent check-ins",
     "none": "No check-ins in the last 14 days.",
@@ -484,7 +519,8 @@
       "mission": "Mission",
       "demonstration": "Demonstration",
       "routine": "Routine",
-      "lesson": "Parent lesson"
+      "lesson": "Parent lesson",
+      "offline": "Offline practice"
     },
     "isPublished": "Published",
     "ageBands": "Ages: {{bands}}",
@@ -527,7 +563,9 @@
       "title": "The title needs English and Malayalam text, up to 80 characters each.",
       "steps": "Give 1 to 8 steps, each with English and Malayalam text up to 200 characters.",
       "ageBands": "Give at least one age band: 5-6, 7-8 or 9-10.",
-      "coins": "Missions need whole-number coins from 0 to 50."
+      "coins": "Missions and offline practice need whole-number coins from 0 to 50.",
+      "week": "Lessons need a programme week from 1 to 12.",
+      "practice": "Lessons need a practice task in English and Malayalam, up to 300 characters each."
     },
     "errors": {
       "signInAgain": "For safety, sign in again before making review decisions.",

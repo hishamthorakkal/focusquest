@@ -99,6 +99,8 @@ interface PlanItem {
   kind: string;
   content: ContentBody;
   completed: boolean;
+  // Offline practice: whether an adult has confirmed it and added its coins.
+  confirmed?: boolean;
 }
 
 type Outcome = { duplicate: boolean; completed: boolean; coins: number } | 'unsent' | null;
@@ -141,6 +143,20 @@ function TodaysAdventure() {
   };
 
   if (plan === undefined) return null;
+
+  if (chosen?.kind === 'offline') {
+    const current = plan !== 'error' ? (plan.find((p) => p.assignment === chosen.assignment) ?? chosen) : chosen;
+    return (
+      <OfflinePractice
+        item={current}
+        lang={lang}
+        onDone={() => {
+          void send(chosen, 'completed');
+          if (plan !== 'error') setPlan(plan.map((p) => (p.assignment === chosen.assignment ? { ...p, completed: true } : p)));
+        }}
+      />
+    );
+  }
 
   if (chosen) {
     const finish = async () => {
@@ -196,6 +212,34 @@ function TodaysAdventure() {
           {t('adventure.offlineIdeas')}
         </BigLink>
       )}
+    </Page>
+  );
+}
+
+// Practice away from the screen (plan sections 6 and 13.1). The child can say it is done; its coins
+// arrive when a grown-up confirms it, because the app cannot see it happen.
+function OfflinePractice({ item, lang, onDone }: { item: PlanItem; lang: 'en' | 'ml'; onDone: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <Page>
+      <GuideIcon />
+      <PageTitle>{item.content.title[lang]}</PageTitle>
+      <p className="text-xl">{t('adventure.offlineIntro')}</p>
+      <ol className="flex list-decimal flex-col gap-2 ps-6 text-xl">
+        {item.content.steps.map((s, i) => (
+          <li key={i}>{s[lang]}</li>
+        ))}
+      </ol>
+      {item.completed ? (
+        <p role="status" className="rounded-2xl bg-accent px-5 py-4 text-xl font-bold">
+          {item.confirmed ? t('adventure.offlineConfirmed') : t('adventure.offlineWaiting')}
+        </p>
+      ) : (
+        <BigButton onClick={onDone}>{t('adventure.offlineDone')}</BigButton>
+      )}
+      <BigLink to="/child" variant="secondary">
+        {t('nav.home')}
+      </BigLink>
     </Page>
   );
 }

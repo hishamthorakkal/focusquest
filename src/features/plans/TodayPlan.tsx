@@ -14,8 +14,12 @@ interface Published {
 }
 
 interface Planned {
+  assignment: string;
   version: string;
+  kind: ContentKind;
+  content: ContentBody;
   completed: boolean;
+  confirmed: boolean;
 }
 
 const maxActivities = 6;
@@ -47,8 +51,8 @@ export function TodayPlan() {
         client.rpc('todays_plan', { p_child: childId }),
       ]);
       if (!active) return;
-      const current = ((today.data as Planned[] | null) ?? []).map((p) => ({ version: p.version, completed: p.completed }));
-      const offered = ((content.data as Published[] | null) ?? []).filter((c) => c.kind === 'mission' || c.kind === 'demonstration');
+      const current = (today.data as Planned[] | null) ?? [];
+      const offered = ((content.data as Published[] | null) ?? []).filter((c) => c.kind === 'mission' || c.kind === 'demonstration' || c.kind === 'offline');
       setAvailable(offered);
       setPlanned(current);
       // Something unpublished since it was planned stays in today's plan, but cannot be chosen again.
@@ -76,6 +80,15 @@ export function TodayPlan() {
     setNotice(error ? { kind: 'error', text: t(error.code === 'P0001' ? 'plan.tooManyChanges' : 'auth.tryLater') } : { kind: 'info', text: t('plan.saved') });
     setRefresh((n) => n + 1);
   };
+
+  const confirm = async (item: Planned) => {
+    setBusy(true);
+    const { error } = await client.rpc('confirm_offline_practice', { p_assignment: item.assignment });
+    setBusy(false);
+    setNotice(error ? { kind: 'error', text: t('auth.tryLater') } : { kind: 'info', text: t('plan.confirmed', { count: item.content.coins ?? 0 }) });
+    setRefresh((n) => n + 1);
+  };
+  const offlineToday = planned.filter((p) => p.kind === 'offline');
 
   const unchanged = chosen.length === planned.length && chosen.every((v, i) => v === planned[i]?.version);
 
@@ -106,6 +119,27 @@ export function TodayPlan() {
             );
           })}
         </fieldset>
+      )}
+      {offlineToday.length > 0 && (
+        <section className="flex flex-col gap-2">
+          <h2 className="text-xl font-bold">{t('plan.offlineTitle')}</h2>
+          <p>{t('plan.offlineIntro')}</p>
+          {offlineToday.map((item) => (
+            <div key={item.assignment} className="flex flex-wrap items-center gap-3 rounded-xl bg-white p-4">
+              <span className="flex-1 text-lg">
+                <span className="font-semibold">{item.content.title[lang]}</span>
+                {item.completed && !item.confirmed && <> · {t('plan.childSaysDone')}</>}
+              </span>
+              {item.confirmed ? (
+                <span className="font-semibold">{t('plan.coinsAdded')}</span>
+              ) : (
+                <button type="button" disabled={busy} onClick={() => void confirm(item)} className="min-h-12 rounded-xl bg-primary px-4 font-semibold text-primary-ink">
+                  {t('plan.confirm', { count: item.content.coins ?? 0 })}
+                </button>
+              )}
+            </div>
+          ))}
+        </section>
       )}
       {chosen.length > 0 && (
         <p>{t('plan.order', { list: chosen.map((id) => available.find((a) => a.id === id)?.content.title[lang] ?? '').join(' → ') })}</p>

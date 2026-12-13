@@ -394,6 +394,11 @@ export function Account() {
         )}
       </section>
 
+      <BigLink to="/academy" variant="secondary">
+        <span aria-hidden="true">🎓</span>
+        {t('academy.title')}
+      </BigLink>
+
       <form onSubmit={addChild} className="flex flex-col gap-4 rounded-xl bg-white p-4" noValidate>
         <h2 className="text-2xl font-bold">{t('auth.addChildTitle')}</h2>
         <Field

@@ -186,12 +186,18 @@ function ItemCard({
                 <li key={i}>{s[lang]}</li>
               ))}
             </ol>
+            {c.practice && (
+              <p>
+                <span className="font-semibold">{t('academy.practiceTitle')}:</span> {c.practice[lang]}
+              </p>
+            )}
           </div>
         ))}
       </div>
       <p>
         {t('review.ageBands', { bands: c.ageBands.join(', ') })}
-        {item.kind === 'mission' && <> · {t('review.coins', { amount: c.coins ?? 0 })}</>}
+        {(item.kind === 'mission' || item.kind === 'offline') && <> · {t('review.coins', { amount: c.coins ?? 0 })}</>}
+        {item.kind === 'lesson' && <> · {t('academy.week', { week: c.week })}</>}
       </p>
 
       <ul className="flex flex-col gap-1">

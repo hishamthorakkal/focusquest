@@ -271,11 +271,13 @@ describe('publishing content', () => {
     await review(staff.clinical!, draft, 'clinical');
     const seen = (who: Actor) =>
       as(db, who, async () => (await db.query<{ id: string }>('select id from public.intervention_versions')).map((r) => r.id));
-    for (const who of [adult(owner), deviceOf(device), adult(stranger)]) {
+    for (const who of [adult(owner), adult(stranger)]) {
       const ids = await seen(who);
       expect(ids).toContain(missionA);
       expect(ids).not.toContain(draft);
     }
+    // Since week 8 a device sees only content assigned to its child (tests/db/academy.test.ts).
+    expect(await seen(deviceOf(device))).not.toContain(draft);
     expect(await seen(adult(staff.language!))).toContain(draft);
     expect(await errorCode(as(db, adult(owner), () => db.query('select created_by from public.intervention_versions')))).toBe('42501');
 

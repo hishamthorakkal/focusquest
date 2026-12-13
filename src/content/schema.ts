@@ -1,8 +1,8 @@
 // The shape of a content version's body. Must match private.valid_content() in
-// supabase/migrations/20261213160000_content_plans_and_activity.sql: a database test feeds both the
+// supabase/migrations (latest in 20261213180000_academy_and_offline_practice.sql): a database test feeds both the
 // same samples and expects the same verdicts.
 
-export const contentKinds = ['mission', 'demonstration', 'routine', 'lesson'] as const;
+export const contentKinds = ['mission', 'demonstration', 'routine', 'lesson', 'offline'] as const;
 export type ContentKind = (typeof contentKinds)[number];
 
 export const ageBands = ['5-6', '7-8', '9-10'] as const;
@@ -22,11 +22,15 @@ export interface ContentBody {
   title: Bilingual;
   steps: Bilingual[];
   ageBands: AgeBand[];
+  // Missions and offline practice.
   coins?: number;
+  // Parent lessons: the programme week (plan section 12) and that week's practice task.
+  week?: number;
+  practice?: Bilingual;
 }
 
 // Which part of the body is wrong, as a code the review screen translates.
-export type ContentProblem = 'notObject' | 'unknownField' | 'title' | 'steps' | 'ageBands' | 'coins';
+export type ContentProblem = 'notObject' | 'unknownField' | 'title' | 'steps' | 'ageBands' | 'coins' | 'week' | 'practice';
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
@@ -38,7 +42,12 @@ const bilingual = (v: unknown, maxLength: number) =>
 export function contentProblems(kind: ContentKind, body: unknown): ContentProblem[] {
   if (!isObject(body)) return ['notObject'];
   const problems: ContentProblem[] = [];
-  const allowed = kind === 'mission' ? ['title', 'steps', 'ageBands', 'coins'] : ['title', 'steps', 'ageBands'];
+  const allowed =
+    kind === 'mission' || kind === 'offline'
+      ? ['title', 'steps', 'ageBands', 'coins']
+      : kind === 'lesson'
+        ? ['title', 'steps', 'ageBands', 'week', 'practice']
+        : ['title', 'steps', 'ageBands'];
   if (Object.keys(body).some((k) => !allowed.includes(k))) problems.push('unknownField');
   if (!bilingual(body.title, 80)) problems.push('title');
   const steps = body.steps;
@@ -49,9 +58,14 @@ export function contentProblems(kind: ContentKind, body: unknown): ContentProble
   if (!Array.isArray(bands) || bands.length === 0 || !bands.every((b) => (ageBands as readonly unknown[]).includes(b))) {
     problems.push('ageBands');
   }
-  if (kind === 'mission') {
+  if (kind === 'mission' || kind === 'offline') {
     const coins = body.coins;
     if (typeof coins !== 'number' || !Number.isInteger(coins) || coins < 0 || coins > 50) problems.push('coins');
+  }
+  if (kind === 'lesson') {
+    const week = body.week;
+    if (typeof week !== 'number' || !Number.isInteger(week) || week < 1 || week > 12) problems.push('week');
+    if (!bilingual(body.practice, 300)) problems.push('practice');
   }
   return problems;
 }
