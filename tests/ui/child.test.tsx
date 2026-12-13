@@ -41,10 +41,10 @@ describe('routine', () => {
     renderAt('/child/routines');
     const boxes = screen.getAllByRole('checkbox');
     for (const box of boxes) await user.click(box);
-    expect(screen.getByRole('status')).toHaveTextContent('All done!');
+    expect(screen.getByText('All done! Nice work getting ready.')).toBeInTheDocument();
     await user.click(boxes[0]!);
     expect(boxes[0]).not.toBeChecked();
-    expect(screen.getByRole('status')).toHaveTextContent('');
+    expect(screen.queryByText('All done! Nice work getting ready.')).not.toBeInTheDocument();
   });
 });
 

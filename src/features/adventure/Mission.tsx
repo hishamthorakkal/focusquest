@@ -4,6 +4,8 @@ import { useSettings } from '../../app/settings';
 import { demoMissionSteps } from '../../demo/fixtures';
 import { BigButton, BigLink, Page, PageTitle } from '../../components/ui';
 import { GuideIcon } from '../child/ChildScreens';
+import { CoinsEarned } from '../rewards/CoinsEarned';
+import { todayKey } from '../rewards/RewardsProvider';
 
 // One instruction at a time. Skipping and breaks are always available and never cost anything (plan section 3).
 export function Mission() {
@@ -30,6 +32,7 @@ export function Mission() {
         <GuideIcon />
         <PageTitle>{t('mission.finishedTitle')}</PageTitle>
         <p className="text-xl">{t('mission.finishedBody')}</p>
+        <CoinsEarned event={{ kind: 'missionFinished', key: `mission:demo:${todayKey()}` }} />
         <BigLink to="/child">{t('nav.home')}</BigLink>
       </Page>
     );

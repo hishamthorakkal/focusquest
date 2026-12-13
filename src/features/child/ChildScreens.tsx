@@ -4,18 +4,26 @@ import { useSettings } from '../../app/settings';
 import { themes } from '../../themes';
 import { demoChild } from '../../demo/fixtures';
 import { BigLink, Page, PageTitle } from '../../components/ui';
+import { avatarCatalogue } from '../../engine/rewards';
+import { useRewards } from '../rewards/RewardsProvider';
 
 // Consistent navigation on every child screen: Home on the left, Finish for today on the right.
 export function ChildLayout() {
   const { t } = useTranslation();
+  const { coins } = useRewards();
+  const navLink = 'rounded-xl bg-white px-4 py-3 text-lg font-bold text-ink';
   return (
     <>
-      <nav aria-label={t('app.name')} className="flex items-center justify-between gap-3 bg-primary px-4 py-3">
-        <Link to="/child" className="rounded-xl bg-white px-4 py-3 text-lg font-bold text-ink">
+      <nav aria-label={t('app.name')} className="flex flex-wrap items-center justify-between gap-3 bg-primary px-4 py-3">
+        <Link to="/child" className={navLink}>
           <span aria-hidden="true">🏠 </span>
           {t('nav.home')}
         </Link>
-        <Link to="/child/done" className="rounded-xl bg-white px-4 py-3 text-lg font-bold text-ink">
+        {/* The treasure sits in the nav bar so the home screen keeps exactly three primary actions (plan section 3). */}
+        <Link to="/child/treasure" className={navLink} aria-label={t('rewards.navLabel', { count: coins })}>
+          <span aria-hidden="true">🪙 {coins}</span>
+        </Link>
+        <Link to="/child/done" className={navLink}>
           {t('nav.finish')}
         </Link>
       </nav>
@@ -24,11 +32,15 @@ export function ChildLayout() {
   );
 }
 
+// The theme guide, wearing the avatar item the child chose.
 export function GuideIcon() {
   const { settings } = useSettings();
+  const { state } = useRewards();
+  const item = avatarCatalogue.find((i) => i.id === state.equipped);
   return (
-    <span aria-hidden="true" className="text-6xl">
+    <span aria-hidden="true" className="relative inline-block text-6xl">
       {themes[settings.theme].guideIcon}
+      {item && <span className="absolute -top-4 -right-3 text-4xl">{item.icon}</span>}
     </span>
   );
 }

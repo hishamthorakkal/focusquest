@@ -8,6 +8,8 @@ import { Routine } from '../features/routines/Routine';
 import { Feelings } from '../features/feelings/Feelings';
 import { ParentDemo } from '../features/parent/ParentDemo';
 import { Landing, NotFound, Privacy, SettingsScreen } from '../features/public/PublicScreens';
+import { RewardsProvider } from '../features/rewards/RewardsProvider';
+import { Treasure } from '../features/rewards/Treasure';
 
 function SiteLayout() {
   const { t } = useTranslation();
@@ -43,6 +45,7 @@ export function AppRoutes() {
           <Route path="adventure" element={<Mission />} />
           <Route path="routines" element={<Routine />} />
           <Route path="feelings" element={<Feelings />} />
+          <Route path="treasure" element={<Treasure />} />
           <Route path="done" element={<SessionEnd />} />
         </Route>
         <Route path="parent" element={<ParentDemo />} />
@@ -57,9 +60,11 @@ export function AppRoutes() {
 export function App() {
   return (
     <SettingsProvider>
-      <HashRouter>
-        <AppRoutes />
-      </HashRouter>
+      <RewardsProvider>
+        <HashRouter>
+          <AppRoutes />
+        </HashRouter>
+      </RewardsProvider>
     </SettingsProvider>
   );
 }

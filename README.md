@@ -31,3 +31,4 @@ To enable it: push to a GitHub repository, then in **Settings → Pages** set **
 - `localStorage` holds device preferences only (language, world, reduced motion).
 - Themes change presentation only, never activities.
 - Skipping, breaks and finishing for the day are always available and never cost anything.
+- Coins (`src/engine/rewards.ts`) are never taken away, never bought with money and never buy screen time. Each event earns once. Coin values are placeholders pending specialist review. In the demo, coins reset when the page reloads.

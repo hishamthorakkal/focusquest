@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { demoRoutineSteps } from '../../demo/fixtures';
 import { Page, PageTitle } from '../../components/ui';
+import { CoinsEarned } from '../rewards/CoinsEarned';
+import { todayKey } from '../rewards/RewardsProvider';
 
 // A visual checklist. Steps can be ticked in any order and unticked; nothing is lost for leaving steps undone.
 export function Routine() {
@@ -36,6 +38,10 @@ export function Routine() {
       <p role="status" className="text-xl font-bold">
         {done.size === demoRoutineSteps.length ? t('routines.allDone') : ''}
       </p>
+      {/* Once earned, coins stay earned even if a step is unticked afterwards (plan 13.1). */}
+      {done.size === demoRoutineSteps.length && (
+        <CoinsEarned event={{ kind: 'routineCompleted', key: `routine:morning:${todayKey()}` }} />
+      )}
     </Page>
   );
 }
