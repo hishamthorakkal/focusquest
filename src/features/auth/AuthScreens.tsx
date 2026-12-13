@@ -1,19 +1,20 @@
 import { useEffect, useId, useState, type FormEvent, type ReactNode } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { BigButton, BigLink, Page, PageTitle } from '../../components/ui';
 import { appUrl } from '../../services/supabase';
 import { useAuth } from './AuthProvider';
+import { PRIVACY_NOTICE_VERSION } from './policy';
 
 // Mirrors the server rule in supabase/config.jsonc: at least 10 characters with letters and digits.
 export function passwordIsAcceptable(password: string) {
   return password.length >= 10 && /[a-z]/i.test(password) && /\d/.test(password);
 }
 
-const input = 'min-h-14 w-full rounded-xl border-2 border-primary bg-white px-4 text-lg';
-const textLink = 'font-semibold underline';
+export const input = 'min-h-14 w-full rounded-xl border-2 border-primary bg-white px-4 text-lg';
+export const textLink = 'font-semibold underline';
 
-function Field({
+export function Field({
   label,
   type = 'text',
   value,
@@ -53,7 +54,7 @@ function Field({
   );
 }
 
-function Message({ kind, children }: { kind: 'error' | 'info'; children: ReactNode }) {
+export function Message({ kind, children }: { kind: 'error' | 'info'; children: ReactNode }) {
   return kind === 'error' ? (
     <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 font-semibold text-red-800">
       {children}
@@ -65,7 +66,7 @@ function Message({ kind, children }: { kind: 'error' | 'info'; children: ReactNo
   );
 }
 
-function Unavailable() {
+export function Unavailable() {
   const { t } = useTranslation();
   return (
     <Page>
@@ -78,7 +79,7 @@ function Unavailable() {
   );
 }
 
-function SubmitButton({ busy, children }: { busy: boolean; children: ReactNode }) {
+export function SubmitButton({ busy, children }: { busy: boolean; children: ReactNode }) {
   return (
     <button
       type="submit"
@@ -91,17 +92,43 @@ function SubmitButton({ busy, children }: { busy: boolean; children: ReactNode }
   );
 }
 
+// A checkbox the guardian must tick; the notice link sits beside the label, not inside it.
+export function ConsentCheck({ checked, onChange, label }: { checked: boolean; onChange: (value: boolean) => void; label: string }) {
+  const { t } = useTranslation();
+  const id = useId();
+  return (
+    <div className="flex flex-col gap-1">
+      <div className="flex items-start gap-3">
+        <input id={id} type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-1 h-6 w-6 shrink-0" />
+        <label htmlFor={id} className="text-lg">
+          {label}
+        </label>
+      </div>
+      <Link to="/privacy" className={`${textLink} ml-9`}>
+        {t('family.readNotice')}
+      </Link>
+    </div>
+  );
+}
+
+// Where to go after signing in: back to the page that asked (such as an invitation), else the account.
+function useReturnPath() {
+  const from = (useLocation().state as { from?: unknown } | null)?.from;
+  return typeof from === 'string' && from.startsWith('/') && !from.startsWith('//') ? from : '/account';
+}
+
 export function SignIn() {
   const { t } = useTranslation();
   const { client, session, redirectError } = useAuth();
   const navigate = useNavigate();
+  const returnPath = useReturnPath();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
 
   if (!client) return <Unavailable />;
-  if (session) return <Navigate to="/account" replace />;
+  if (session) return <Navigate to={returnPath} replace />;
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -110,7 +137,7 @@ export function SignIn() {
     setBusy(false);
     // One message for every failure, so the form never reveals whether an email has an account.
     if (error) setFailed(true);
-    else navigate('/account', { replace: true });
+    else navigate(returnPath, { replace: true });
   };
 
   return (
@@ -294,7 +321,8 @@ export function Account() {
   const [children, setChildren] = useState<ChildRow[] | null>(null);
   const [nickname, setNickname] = useState('');
   const [ageBand, setAgeBand] = useState<(typeof ageBands)[number]>('7-8');
-  const [problem, setProblem] = useState<'' | 'nickname' | 'limit' | 'failed' | 'load'>('');
+  const [agreed, setAgreed] = useState(false);
+  const [problem, setProblem] = useState<'' | 'nickname' | 'consent' | 'policy' | 'limit' | 'failed' | 'load'>('');
   const [busy, setBusy] = useState(false);
   const [refresh, setRefresh] = useState(0);
   const ageId = useId();
@@ -324,12 +352,22 @@ export function Account() {
     e.preventDefault();
     const trimmed = nickname.trim();
     if (trimmed.length < 1 || trimmed.length > 30) return setProblem('nickname');
+    if (!agreed) return setProblem('consent');
     setBusy(true);
-    const { error } = await client.rpc('create_child', { p_nickname: trimmed, p_age_band: ageBand, p_theme: 'wild' });
+    const { error } = await client.rpc('create_child', {
+      p_nickname: trimmed,
+      p_age_band: ageBand,
+      p_theme: 'wild',
+      p_consent_version: PRIVACY_NOTICE_VERSION,
+    });
     setBusy(false);
-    if (error) return setProblem(error.code === 'P0001' ? 'limit' : error.code === '23514' ? 'nickname' : 'failed');
+    if (error) {
+      const known: Record<string, typeof problem> = { P0001: 'limit', '23514': 'nickname', P0003: 'policy' };
+      return setProblem(known[error.code] ?? 'failed');
+    }
     setProblem('');
     setNickname('');
+    setAgreed(false);
     setRefresh((n) => n + 1);
   };
 
@@ -345,8 +383,10 @@ export function Account() {
         {children && children.length > 0 && (
           <ul className="flex flex-col gap-2">
             {children.map((c) => (
-              <li key={c.id} className="rounded-xl bg-white px-4 py-3 text-lg font-semibold">
-                {c.nickname} · {t('auth.ageBandValue', { band: c.age_band })}
+              <li key={c.id}>
+                <Link to={`/account/child/${c.id}`} className="flex min-h-14 items-center rounded-xl bg-white px-4 py-3 text-lg font-semibold underline">
+                  {c.nickname} · {t('auth.ageBandValue', { band: c.age_band })}
+                </Link>
               </li>
             ))}
           </ul>
@@ -375,7 +415,10 @@ export function Account() {
             ))}
           </div>
         </fieldset>
+        <ConsentCheck checked={agreed} onChange={setAgreed} label={t('family.consentOwner')} />
         {problem === 'nickname' && <Message kind="error">{t('auth.nicknameInvalid')}</Message>}
+        {problem === 'consent' && <Message kind="error">{t('family.consentNeeded')}</Message>}
+        {problem === 'policy' && <Message kind="error">{t('family.policyChanged')}</Message>}
         {problem === 'limit' && <Message kind="error">{t('auth.childLimit')}</Message>}
         {problem === 'failed' && <Message kind="error">{t('auth.tryLater')}</Message>}
         <SubmitButton busy={busy}>{t('auth.addChild')}</SubmitButton>

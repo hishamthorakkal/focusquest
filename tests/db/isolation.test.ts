@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { as, createUser, errorCode, openDb, type Db } from './db';
+import { PRIVACY_NOTICE_VERSION as V } from '../../src/features/auth/policy';
 
 // Acceptance tests from plan 15.8: one family can never read or change another family's records, and
 // signed-out users, child devices and parents can only do what the rules allow. Postgres error codes:
@@ -22,7 +23,7 @@ beforeAll(async () => {
   parentB = await createUser(db);
   device = await createUser(db, { anonymous: true });
   childOfA = await as(db, A(), async () => {
-    const [row] = await db.query<{ id: string }>("select public.create_child('Asha', '7-8', 'robo') as id");
+    const [row] = await db.query<{ id: string }>("select public.create_child('Asha', '7-8', 'robo', $1) as id", [V]);
     return row!.id;
   });
 }, 60_000);
@@ -98,7 +99,7 @@ describe('another family', () => {
 
 describe('child devices and signed-out visitors', () => {
   it('a child device session cannot add children or read parent records', async () => {
-    expect(await errorCode(as(db, deviceActor(), () => db.query("select public.create_child('X', '7-8')")))).toBe('42501');
+    expect(await errorCode(as(db, deviceActor(), () => db.query("select public.create_child('X', '7-8', 'wild', $1)", [V])))).toBe('42501');
     await as(db, deviceActor(), async () => {
       expect(await db.query('select id from public.child_profiles')).toEqual([]);
       expect(await db.query('select id from public.parent_profiles')).toEqual([]);
@@ -118,7 +119,7 @@ describe('child devices and signed-out visitors', () => {
     for (const table of ['child_profiles', 'parent_profiles', 'parent_child_access', 'staff_roles', 'audit_logs']) {
       expect(await errorCode(as(db, 'signed-out', () => db.query(`select 1 from public.${table}`))), table).toBe('42501');
     }
-    expect(await errorCode(as(db, 'signed-out', () => db.query("select public.create_child('X', '7-8')")))).toBe('42501');
+    expect(await errorCode(as(db, 'signed-out', () => db.query("select public.create_child('X', '7-8', 'wild', $1)", [V])))).toBe('42501');
   });
 });
 
@@ -141,7 +142,7 @@ describe('protected tables', () => {
 
 describe('create_child input rules', () => {
   const create = (who: string, nickname: string, ageBand: string, theme = 'wild') =>
-    errorCode(as(db, { user: who }, () => db.query('select public.create_child($1, $2, $3)', [nickname, ageBand, theme])));
+    errorCode(as(db, { user: who }, () => db.query('select public.create_child($1, $2, $3, $4)', [nickname, ageBand, theme, V])));
 
   it('rejects invalid nicknames, age bands and themes', async () => {
     expect(await create(parentB, '   ', '7-8')).toBe('23514');

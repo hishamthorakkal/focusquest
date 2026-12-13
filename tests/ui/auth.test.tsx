@@ -5,6 +5,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { renderAt } from '../render';
 import { initialRewardsState } from '../../src/engine/rewards';
 import { passwordIsAcceptable } from '../../src/features/auth/AuthScreens';
+import { PRIVACY_NOTICE_VERSION } from '../../src/features/auth/policy';
 
 type Children = { id: string; nickname: string; age_band: string; theme: string }[];
 
@@ -123,8 +124,14 @@ describe('account', () => {
 
     await user.type(screen.getByLabelText(/Nickname/), '  Ravi ');
     await user.click(screen.getByLabelText('9-10 years'));
+    await user.click(screen.getByRole('checkbox', { name: /legal guardian/ }));
     await user.click(screen.getByRole('button', { name: 'Add child' }));
-    expect(rpc).toHaveBeenCalledWith('create_child', { p_nickname: 'Ravi', p_age_band: '9-10', p_theme: 'wild' });
+    expect(rpc).toHaveBeenCalledWith('create_child', {
+      p_nickname: 'Ravi',
+      p_age_band: '9-10',
+      p_theme: 'wild',
+      p_consent_version: PRIVACY_NOTICE_VERSION,
+    });
     expect(await screen.findByText('Ravi · 9-10 years')).toBeInTheDocument();
   });
 

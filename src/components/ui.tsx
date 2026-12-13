@@ -10,9 +10,19 @@ const variants = {
 };
 type Variant = keyof typeof variants;
 
-export function BigLink({ to, children, variant = 'primary' }: { to: string; children: ReactNode; variant?: Variant }) {
+export function BigLink({
+  to,
+  children,
+  variant = 'primary',
+  state,
+}: {
+  to: string;
+  children: ReactNode;
+  variant?: Variant;
+  state?: unknown;
+}) {
   return (
-    <Link to={to} className={`${bigControl} ${variants[variant]}`}>
+    <Link to={to} state={state} className={`${bigControl} ${variants[variant]}`}>
       {children}
     </Link>
   );

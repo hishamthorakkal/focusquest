@@ -47,13 +47,16 @@ export async function createUser(db: Db, { anonymous = false } = {}) {
   const id = randomUUID();
   await db.query('insert into auth.users (id, email, is_anonymous) values ($1, $2, $3)', [
     id,
-    anonymous ? null : `${id}@example.test`,
+    anonymous ? null : emailOf(id),
     anonymous,
   ]);
   return id;
 }
 
-export type Actor = { user: string; anonymous?: boolean } | 'signed-out';
+// signedInSecondsAgo: when this session last signed in with a password (the JWT amr claim).
+export type Actor = { user: string; anonymous?: boolean; signedInSecondsAgo?: number } | 'signed-out';
+
+export const emailOf = (user: string) => `${user}@example.test`;
 
 // Runs fn as a client would: as the anon role when signed out, or the authenticated role with JWT claims.
 export async function as<T>(db: Db, actor: Actor, fn: () => Promise<T>): Promise<T> {
@@ -63,7 +66,16 @@ export async function as<T>(db: Db, actor: Actor, fn: () => Promise<T>): Promise
       await db.query("select set_config('request.jwt.claims', $1, true)", [JSON.stringify({ role: 'anon' })]);
       await db.exec('set local role anon');
     } else {
-      const claims = { sub: actor.user, role: 'authenticated', is_anonymous: actor.anonymous ?? false };
+      const anonymous = actor.anonymous ?? false;
+      const signedInAt = Math.floor(Date.now() / 1000) - (actor.signedInSecondsAgo ?? 60);
+      // Shaped like Supabase's access token claims (docs: Auth > JWT Claims Reference).
+      const claims = {
+        sub: actor.user,
+        role: 'authenticated',
+        is_anonymous: anonymous,
+        email: anonymous ? '' : emailOf(actor.user),
+        amr: [{ method: anonymous ? 'anonymous' : 'password', timestamp: signedInAt }],
+      };
       await db.query("select set_config('request.jwt.claims', $1, true)", [JSON.stringify(claims)]);
       await db.exec('set local role authenticated');
     }

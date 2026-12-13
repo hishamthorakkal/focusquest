@@ -5,6 +5,7 @@ import { languages, type Language } from '../../i18n';
 import { themes, type ThemeId } from '../../themes';
 import { BigButton, BigLink, Page, PageTitle } from '../../components/ui';
 import { useAuth } from '../auth/AuthProvider';
+import { PRIVACY_NOTICE_VERSION } from '../auth/policy';
 
 export function Landing() {
   const { t } = useTranslation();
@@ -92,6 +93,11 @@ export function Privacy() {
       <p className="text-lg">{t('privacy.body1')}</p>
       <p className="text-lg">{t('privacy.body2')}</p>
       <p className="text-lg">{t('privacy.body3')}</p>
+      <h2 className="text-2xl font-bold">{t('privacy.accountsTitle')}</h2>
+      <p className="text-lg">{t('privacy.accounts1')}</p>
+      <p className="text-lg">{t('privacy.accounts2')}</p>
+      <p className="text-lg">{t('privacy.accounts3')}</p>
+      <p>{t('privacy.version', { version: PRIVACY_NOTICE_VERSION })}</p>
     </Page>
   );
 }

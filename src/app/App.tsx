@@ -10,6 +10,7 @@ import { ParentDemo } from '../features/parent/ParentDemo';
 import { Landing, NotFound, Privacy, SettingsScreen } from '../features/public/PublicScreens';
 import { RewardsProvider } from '../features/rewards/RewardsProvider';
 import { AuthProvider } from '../features/auth/AuthProvider';
+import { AcceptInvite, ChildDetails } from '../features/auth/FamilyScreens';
 import {
   Account,
   ForgotPassword,
@@ -64,6 +65,8 @@ export function AppRoutes() {
         <Route path="forgot" element={<ForgotPassword />} />
         <Route path="reset" element={<ResetPassword />} />
         <Route path="account" element={<Account />} />
+        <Route path="account/child/:childId" element={<ChildDetails />} />
+        <Route path="invite/:token" element={<AcceptInvite />} />
         <Route path="settings" element={<SettingsScreen />} />
         <Route path="privacy" element={<Privacy />} />
         <Route path="*" element={<NotFound />} />
