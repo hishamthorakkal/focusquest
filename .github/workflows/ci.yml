@@ -36,8 +36,28 @@ jobs:
         with:
           path: dist
 
+  # The same isolation tests that run on PGlite in `npm test`, here against the real Supabase Postgres
+  # (its own auth schema, roles and grants), so a difference between the two cannot hide a leak.
+  database:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Start the Supabase database
+        run: npx supabase db start
+      - name: Apply migrations
+        run: npx supabase migration up
+      - name: Account isolation tests against Supabase Postgres
+        run: npx vitest run tests/db
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+
   deploy:
-    needs: check
+    needs: [check, database]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:

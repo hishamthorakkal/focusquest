@@ -1,0 +1,2 @@
+-- Synthetic fixtures only (plan 15.5). Never add real child or family data to this file.
+-- Intentionally empty for now: the isolation tests create their own made-up users.

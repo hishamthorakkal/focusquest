@@ -4,7 +4,7 @@ import { renderAt, withCoins } from '../render';
 
 // Automated checks catch only part of accessibility; manual testing with screen readers is still needed.
 // Colour contrast cannot be computed in jsdom, so it is checked by hand against the theme colours.
-const routes = ['/', '/child', '/child/adventure', '/child/routines', '/child/feelings', '/child/treasure', '/child/done', '/parent', '/settings', '/privacy', '/missing'];
+const routes = ['/', '/child', '/child/adventure', '/child/routines', '/child/feelings', '/child/treasure', '/child/done', '/parent', '/signin', '/settings', '/privacy', '/missing'];
 
 describe('accessibility', () => {
   it.each(routes)('%s has no automatically detectable violations', async (path) => {

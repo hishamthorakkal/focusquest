@@ -1,5 +1,5 @@
 import { defineConfig } from 'vitest/config';
-import type { Plugin } from 'vite';
+import { loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
@@ -8,24 +8,28 @@ import { VitePWA } from 'vite-plugin-pwa';
 const base = process.env.FQ_BASE ?? '/focusquest/';
 
 // GitHub Pages cannot send response headers, so the policy is set with a meta tag (plan 15.6).
-// Add the Supabase project URL to connect-src when the backend arrives in week 2.
+// connect-src allows only this site and, when configured, the one Supabase project the build uses.
 // frame-ancestors cannot be set from a meta tag; that needs the later commercial host.
-const contentSecurityPolicy = [
-  "default-src 'self'",
-  "script-src 'self'",
-  "style-src 'self'",
-  "img-src 'self' data:",
-  "font-src 'self'",
-  "connect-src 'self'",
-  "manifest-src 'self'",
-  "worker-src 'self'",
-  "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-].join('; ');
+function buildContentSecurityPolicy(supabaseUrl: string | undefined) {
+  const backend = supabaseUrl ? new URL(supabaseUrl) : null;
+  const connect = ["'self'", ...(backend ? [backend.origin, `wss://${backend.host}`] : [])];
+  return [
+    "default-src 'self'",
+    "script-src 'self'",
+    "style-src 'self'",
+    "img-src 'self' data:",
+    "font-src 'self'",
+    `connect-src ${connect.join(' ')}`,
+    "manifest-src 'self'",
+    "worker-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+  ].join('; ');
+}
 
 // Only in production builds: the dev server injects inline scripts that this policy would block.
-function injectContentSecurityPolicy(): Plugin {
+function injectContentSecurityPolicy(contentSecurityPolicy: string): Plugin {
   return {
     name: 'fq-content-security-policy',
     apply: 'build',
@@ -37,12 +41,12 @@ function injectContentSecurityPolicy(): Plugin {
   };
 }
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   base,
   plugins: [
     react(),
     tailwindcss(),
-    injectContentSecurityPolicy(),
+    injectContentSecurityPolicy(buildContentSecurityPolicy(loadEnv(mode, process.cwd(), 'VITE_').VITE_SUPABASE_URL)),
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: 'script',
@@ -68,4 +72,4 @@ export default defineConfig({
     include: ['tests/**/*.test.{ts,tsx}'],
     setupFiles: ['tests/setup.ts'],
   },
-});
+}));

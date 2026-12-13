@@ -18,6 +18,14 @@ npm run build      # production build in dist/, with the Content Security Policy
 npm run preview    # serve the production build at http://localhost:4173/focusquest/
 ```
 
+## Backend (Supabase)
+
+The database schema and access rules are in `supabase/migrations`, and the auth settings in `supabase/config.jsonc`.
+
+- `npm test` includes the account-isolation tests in `tests/db`. Locally they run on PGlite, an in-process Postgres, with a small stand-in for Supabase's auth schema, so no Docker is needed.
+- CI runs the same tests against the real Supabase database.
+- To try sign-in end to end, copy `.env.example` to `.env.local` and fill in a Supabase project's URL and publishable key. Without them, the app runs as the demo and the account screens say accounts are not available yet.
+
 ## Deployment
 
 `.github/workflows/ci.yml` runs the dependency scan, lint, type check, tests and build on every push and pull request, and deploys `dist` to GitHub Pages on pushes to `main`. The site is served under `/<repository-name>/`, taken from the repository name at build time.

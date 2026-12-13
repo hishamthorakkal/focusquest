@@ -4,9 +4,11 @@ import { useSettings } from '../../app/settings';
 import { languages, type Language } from '../../i18n';
 import { themes, type ThemeId } from '../../themes';
 import { BigButton, BigLink, Page, PageTitle } from '../../components/ui';
+import { useAuth } from '../auth/AuthProvider';
 
 export function Landing() {
   const { t } = useTranslation();
+  const { client, session } = useAuth();
   return (
     <Page>
       <PageTitle>{t('app.name')}</PageTitle>
@@ -16,6 +18,11 @@ export function Landing() {
       <BigLink to="/parent" variant="secondary">
         {t('landing.parent')}
       </BigLink>
+      {client && (
+        <BigLink to={session ? '/account' : '/signin'} variant="secondary">
+          {session ? t('auth.accountTitle') : t('auth.parentSignIn')}
+        </BigLink>
+      )}
     </Page>
   );
 }

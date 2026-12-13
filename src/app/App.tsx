@@ -9,6 +9,15 @@ import { Feelings } from '../features/feelings/Feelings';
 import { ParentDemo } from '../features/parent/ParentDemo';
 import { Landing, NotFound, Privacy, SettingsScreen } from '../features/public/PublicScreens';
 import { RewardsProvider } from '../features/rewards/RewardsProvider';
+import { AuthProvider } from '../features/auth/AuthProvider';
+import {
+  Account,
+  ForgotPassword,
+  RecoveryRedirect,
+  ResetPassword,
+  SignIn,
+  SignUp,
+} from '../features/auth/AuthScreens';
 import { Treasure } from '../features/rewards/Treasure';
 
 function SiteLayout() {
@@ -17,6 +26,7 @@ function SiteLayout() {
   return (
     <div className="flex min-h-dvh flex-col">
       <DemoBanner />
+      <RecoveryRedirect />
       <Outlet />
       <footer className="flex flex-wrap justify-center gap-2 px-4 py-4">
         <Link to="/" className={link}>
@@ -49,6 +59,11 @@ export function AppRoutes() {
           <Route path="done" element={<SessionEnd />} />
         </Route>
         <Route path="parent" element={<ParentDemo />} />
+        <Route path="signin" element={<SignIn />} />
+        <Route path="signup" element={<SignUp />} />
+        <Route path="forgot" element={<ForgotPassword />} />
+        <Route path="reset" element={<ResetPassword />} />
+        <Route path="account" element={<Account />} />
         <Route path="settings" element={<SettingsScreen />} />
         <Route path="privacy" element={<Privacy />} />
         <Route path="*" element={<NotFound />} />
@@ -60,11 +75,13 @@ export function AppRoutes() {
 export function App() {
   return (
     <SettingsProvider>
-      <RewardsProvider>
-        <HashRouter>
-          <AppRoutes />
-        </HashRouter>
-      </RewardsProvider>
+      <AuthProvider>
+        <RewardsProvider>
+          <HashRouter>
+            <AppRoutes />
+          </HashRouter>
+        </RewardsProvider>
+      </AuthProvider>
     </SettingsProvider>
   );
 }
