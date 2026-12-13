@@ -30,6 +30,11 @@ jobs:
         run: npm run build
         env:
           FQ_BASE: /${{ github.event.repository.name }}/
+          # The prototype's Supabase project (test accounts and made-up children only). Both values are
+          # public: the browser needs them, and row-level security is what protects the data (plan 15.6).
+          # Never put a secret or service-role key here.
+          VITE_SUPABASE_URL: https://ubzfaxcwcaxwmxtzvqef.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_xcl6TtEwxpugdGnsMpNbzg_D72tHTHu
       - name: Upload site
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v5
