@@ -15,6 +15,7 @@ import { LinkDevice } from '../features/devices/DeviceScreens';
 import { Setup } from '../features/onboarding/Setup';
 import { ContentReview } from '../features/review/ContentReview';
 import { TodayPlan } from '../features/plans/TodayPlan';
+import { Progress } from '../features/progress/Progress';
 import { AcademyList, DemoLesson, LessonPage } from '../features/academy/Academy';
 import { ParentRoutines } from '../features/routines/ParentRoutines';
 import { DemoRoutineCard, RoutineCardPage } from '../features/routines/RoutineCard';
@@ -69,6 +70,7 @@ export function AppRoutes() {
         <Route path="parent" element={<ParentDemo />} />
         <Route path="parent/card/:name" element={<DemoRoutineCard />} />
         <Route path="parent/academy" element={<DemoLesson />} />
+        <Route path="account/child/:childId/progress" element={<Progress />} />
         <Route path="academy" element={<AcademyList />} />
         <Route path="academy/:lessonId" element={<LessonPage />} />
         <Route path="signin" element={<SignIn />} />
