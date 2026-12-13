@@ -6,6 +6,7 @@ import { themes, type ThemeId } from '../../themes';
 import { BigButton, BigLink, Page, PageTitle } from '../../components/ui';
 import { useAuth } from '../auth/AuthProvider';
 import { PRIVACY_NOTICE_VERSION } from '../auth/policy';
+import { DeviceSection } from '../../app/PwaScreens';
 
 export function Landing() {
   const { t } = useTranslation();
@@ -110,6 +111,8 @@ export function SettingsScreen() {
           <p id={`${textId}-help`}>{t('settings.largeTextHelp')}</p>
         </div>
       </div>
+
+      <DeviceSection />
     </Page>
   );
 }

@@ -10,6 +10,8 @@ import { ParentDemo } from '../features/parent/ParentDemo';
 import { Landing, NotFound, Privacy, SettingsScreen } from '../features/public/PublicScreens';
 import { RewardsProvider } from '../features/rewards/RewardsProvider';
 import { AuthProvider } from '../features/auth/AuthProvider';
+import { SyncProvider } from '../features/sync/SyncProvider';
+import { UpdateBanner } from './PwaScreens';
 import { AcceptInvite, ChildDetails } from '../features/auth/FamilyScreens';
 import { LinkDevice } from '../features/devices/DeviceScreens';
 import { Setup } from '../features/onboarding/Setup';
@@ -36,6 +38,7 @@ function SiteLayout() {
   return (
     <div className="flex min-h-dvh flex-col">
       <DemoBanner />
+      <UpdateBanner />
       <RecoveryRedirect />
       <Outlet />
       <footer className="flex flex-wrap justify-center gap-2 px-4 py-4 print:hidden">
@@ -100,11 +103,13 @@ export function App() {
   return (
     <SettingsProvider>
       <AuthProvider>
-        <RewardsProvider>
-          <HashRouter>
-            <AppRoutes />
-          </HashRouter>
-        </RewardsProvider>
+        <SyncProvider>
+          <RewardsProvider>
+            <HashRouter>
+              <AppRoutes />
+            </HashRouter>
+          </RewardsProvider>
+        </SyncProvider>
       </AuthProvider>
     </SettingsProvider>
   );

@@ -265,7 +265,10 @@
     "guardiansTitle": "Adults who help",
     "you": "You",
     "anotherAdult": "Another adult",
-    "role": { "owner": "Main parent", "caregiver": "Caregiver" },
+    "role": {
+      "owner": "Main parent",
+      "caregiver": "Caregiver"
+    },
     "remove": "Remove",
     "removeNamed": "Remove {{name}}",
     "leave": "Stop helping",
@@ -323,7 +326,13 @@
     "unlinkedTitle": "This device isn't linked",
     "unlinkedBody": "A parent unlinked it, or the link ran out. Ask a grown-up to link it again.",
     "startChildMode": "Start child mode",
-    "signInEndsChildMode": "This device is in child mode. Signing in as a parent ends child mode here; you can link it again afterwards."
+    "signInEndsChildMode": "This device is in child mode. Signing in as a parent ends child mode here; you can link it again afterwards.",
+    "neverSeen": "not connected yet",
+    "seenRecently": "connected in the last hour",
+    "seenHours_one": "last connected {{count}} hour ago",
+    "seenHours_other": "last connected {{count}} hours ago",
+    "seenDays_one": "last connected {{count}} day ago",
+    "seenDays_other": "last connected {{count}} days ago"
   },
   "settings": {
     "title": "Settings",
@@ -730,8 +739,14 @@
     }
   },
   "themes": {
-    "wild": { "name": "Wild Explorers", "guide": "Moss" },
-    "robo": { "name": "Robo Builders", "guide": "Bolt" }
+    "wild": {
+      "name": "Wild Explorers",
+      "guide": "Moss"
+    },
+    "robo": {
+      "name": "Robo Builders",
+      "guide": "Bolt"
+    }
   },
   "privacy": {
     "title": "Privacy",
@@ -746,5 +761,27 @@
   },
   "notFound": {
     "title": "Page not found"
+  },
+  "sync": {
+    "savedHere": "Saved on this device. It will be sent when the internet is back.",
+    "waiting_one": "{{count}} change saved on this device, waiting to upload (since {{since}}).",
+    "waiting_other": "{{count}} changes saved on this device, waiting to upload (since {{since}}).",
+    "offline": "No internet right now. Everything still works and is saved on this device.",
+    "allUploaded": "Everything on this device has been uploaded.",
+    "tryNow": "Try uploading now",
+    "signInLoses_one": "This device has {{count}} change that has not been uploaded yet. Signing in here ends child mode and that change will be lost. Connect to the internet and open child mode first to upload it.",
+    "signInLoses_other": "This device has {{count}} changes that have not been uploaded yet. Signing in here ends child mode and those changes will be lost. Connect to the internet and open child mode first to upload them."
+  },
+  "pwa": {
+    "updateReady": "A new version of FocusQuest is ready.",
+    "updateNow": "Update now",
+    "title": "This device",
+    "installed": "FocusQuest is installed on this device.",
+    "installWhy": "Installing FocusQuest makes it open like an app and keeps child mode working offline for longer.",
+    "install": "Install FocusQuest",
+    "installIos": "On iPhone or iPad: tap Share, then Add to Home Screen.",
+    "installMenu": "Use your browser's menu to install it or add it to your home screen.",
+    "storageKept": "The browser will keep this device’s saved activities.",
+    "storageMayClear": "The browser may clear this device’s saved activities if FocusQuest is not used for a while. Installing it helps."
   }
 }

@@ -8,6 +8,7 @@ import { GuideIcon, useServerCoins } from '../child/ChildScreens';
 import { CoinsEarned } from '../rewards/CoinsEarned';
 import { todayKey } from '../rewards/RewardsProvider';
 import { useAuth } from '../auth/AuthProvider';
+import { useSync } from '../sync/SyncProvider';
 import type { LinkedChild } from '../devices/useLinkedChild';
 import type { ContentBody } from '../../content/schema';
 
@@ -103,13 +104,15 @@ interface PlanItem {
   confirmed?: boolean;
 }
 
-type Outcome = { duplicate: boolean; completed: boolean; coins: number } | 'unsent' | null;
+type Outcome = { duplicate: boolean; completed: boolean; coins: number } | 'queued' | null;
 
-// Today's plan from the server, chosen by the child's adults from reviewed content. Activity is recorded
-// as it happens; if the network fails the child still finishes normally (the outbox arrives in week 11).
+// Today's plan from the server, chosen by the child's adults from reviewed content, with a copy kept on
+// the device so it still opens offline. Activity is recorded as it happens; when the server cannot be
+// reached it waits in the device's outbox and is uploaded later (plan 15.3).
 function TodaysAdventure() {
   const { t, i18n } = useTranslation();
   const { client } = useAuth();
+  const { submit, readCache, writeCache, refreshKey } = useSync();
   const server = useServerCoins();
   const lang = i18n.language === 'ml' ? 'ml' : 'en';
   const [plan, setPlan] = useState<PlanItem[] | 'error' | undefined>(undefined);
@@ -119,27 +122,41 @@ function TodaysAdventure() {
   useEffect(() => {
     if (!client) return;
     let active = true;
-    void client.rpc('todays_plan').then(({ data, error }) => {
-      if (active) setPlan(error ? 'error' : ((data as PlanItem[] | null) ?? []));
-    });
+    void (async () => {
+      const { data, error } = await client.rpc('todays_plan').then(
+        (r) => r,
+        () => ({ data: null, error: {} }),
+      );
+      const saved = await readCache<PlanItem[]>('plan');
+      if (error) {
+        if (active) setPlan(saved ?? 'error');
+        return;
+      }
+      // Finishing is final for the day, so a completion this device saved is kept even if it has not
+      // reached the server yet.
+      const doneHere = new Set((saved ?? []).filter((p) => p.completed).map((p) => p.assignment));
+      const items = ((data as PlanItem[] | null) ?? []).map((p) => (doneHere.has(p.assignment) ? { ...p, completed: true } : p));
+      void writeCache('plan', items);
+      if (active) setPlan(items);
+    })();
     return () => {
       active = false;
     };
-  }, [client]);
+  }, [client, readCache, writeCache, refreshKey]);
 
-  const send = async (item: PlanItem, type: 'started' | 'paused' | 'completed') => {
-    if (!client) return null;
-    try {
-      const { data, error } = await client.rpc('record_activity', {
-        p_event: crypto.randomUUID(),
-        p_assignment: item.assignment,
-        p_type: type,
-        p_client_time: new Date().toISOString(),
-      });
-      return error ? null : (data as { duplicate: boolean; completed: boolean; coins: number });
-    } catch {
-      return null;
-    }
+  const send = async (item: PlanItem, type: 'started' | 'paused' | 'completed') =>
+    submit('record_activity', {
+      p_event: crypto.randomUUID(),
+      p_assignment: item.assignment,
+      p_type: type,
+      p_client_time: new Date().toISOString(),
+    });
+
+  const markDone = (item: PlanItem) => {
+    if (plan === 'error' || plan === undefined) return;
+    const next = plan.map((p) => (p.assignment === item.assignment ? { ...p, completed: true } : p));
+    setPlan(next);
+    void writeCache('plan', next);
   };
 
   if (plan === undefined) return null;
@@ -152,7 +169,7 @@ function TodaysAdventure() {
         lang={lang}
         onDone={() => {
           void send(chosen, 'completed');
-          if (plan !== 'error') setPlan(plan.map((p) => (p.assignment === chosen.assignment ? { ...p, completed: true } : p)));
+          markDone(chosen);
         }}
       />
     );
@@ -160,10 +177,12 @@ function TodaysAdventure() {
 
   if (chosen) {
     const finish = async () => {
+      markDone(chosen);
       const result = await send(chosen, 'completed');
-      setOutcome(result ?? 'unsent');
-      if (result) server?.refresh();
-      if (plan !== 'error') setPlan(plan.map((p) => (p.assignment === chosen.assignment ? { ...p, completed: true } : p)));
+      if (result.status === 'sent') {
+        setOutcome(result.data as { duplicate: boolean; completed: boolean; coins: number });
+        server?.refresh();
+      } else if (result.status === 'queued') setOutcome('queued');
     };
     return (
       <StepRunner
@@ -173,13 +192,14 @@ function TodaysAdventure() {
         onFinish={() => void finish()}
         finished={
           <div role="status" className="rounded-2xl bg-accent px-5 py-4 text-xl font-bold">
-            {outcome && outcome !== 'unsent' && !outcome.duplicate && outcome.coins > 0 && (
+            {outcome && outcome !== 'queued' && !outcome.duplicate && outcome.coins > 0 && (
               <p>
                 <span aria-hidden="true">🪙 </span>
                 {t('rewards.earnedNow', { count: outcome.coins })}
               </p>
             )}
-            {outcome && outcome !== 'unsent' && outcome.duplicate && <p>{t('rewards.alreadyEarned')}</p>}
+            {outcome && outcome !== 'queued' && outcome.duplicate && <p>{t('rewards.alreadyEarned')}</p>}
+            {outcome === 'queued' && <p>{t('sync.savedHere')}</p>}
           </div>
         }
       />

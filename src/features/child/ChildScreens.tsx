@@ -10,6 +10,8 @@ import { BigLink, Page, PageTitle } from '../../components/ui';
 import { avatarCatalogue } from '../../engine/rewards';
 import { useRewards } from '../rewards/RewardsProvider';
 import { useAuth } from '../auth/AuthProvider';
+import { useSync } from '../sync/SyncProvider';
+import { SyncStatus } from '../sync/SyncStatus';
 
 // On a linked device the coin balance is the server's ledger (plan 15.2); the demo keeps its in-memory one.
 const ServerCoinsContext = createContext<{ coins: number; refresh: () => void } | null>(null);
@@ -20,34 +22,48 @@ export function ChildLayout() {
   const { t } = useTranslation();
   const { coins } = useRewards();
   const { client } = useAuth();
+  const { readCache, writeCache, refreshKey, forget } = useSync();
   const linked = useLinkedChild();
-  const isLinked = linked.state === 'linked';
+  // A child device, reachable or not: its coins are the server's, never the demo's.
+  const isDevice = linked.state === 'linked' || linked.state === 'offline';
   const [serverCoins, setServerCoins] = useState(0);
   const [coinsVersion, setCoinsVersion] = useState(0);
   useEffect(() => {
-    if (!client || !isLinked) return;
+    if (!client || !isDevice) return;
     let active = true;
-    void client
-      .from('coin_ledger')
-      .select('amount')
-      .then(({ data }) => {
-        if (active && data) setServerCoins((data as { amount: number }[]).reduce((sum, row) => sum + row.amount, 0));
-      });
+    void (async () => {
+      const { data, error } = await client
+        .from('coin_ledger')
+        .select('amount')
+        .then(
+          (r) => r,
+          () => ({ data: null, error: {} }),
+        );
+      // Offline, the last balance this device saw.
+      const total = error || !data ? await readCache<number>('coins') : (data as { amount: number }[]).reduce((sum, row) => sum + row.amount, 0);
+      if (!error && total !== undefined) void writeCache('coins', total);
+      if (active && total !== undefined) setServerCoins(total);
+    })();
     return () => {
       active = false;
     };
-  }, [client, isLinked, coinsVersion]);
-  const server = useMemo(() => (isLinked ? { coins: serverCoins, refresh: () => setCoinsVersion((n) => n + 1) } : null), [isLinked, serverCoins]);
+  }, [client, isDevice, coinsVersion, refreshKey, readCache, writeCache]);
+  const server = useMemo(() => (isDevice ? { coins: serverCoins, refresh: () => setCoinsVersion((n) => n + 1) } : null), [isDevice, serverCoins]);
   const shownCoins = server ? server.coins : coins;
   const { settings, update } = useSettings();
-  const profileTheme = linked.state === 'linked' ? linked.theme : null;
+  const profileTheme = linked.state === 'linked' || linked.state === 'offline' ? linked.theme : undefined;
   // A linked device shows the world chosen in the child's profile.
   useEffect(() => {
     if (profileTheme && profileTheme !== settings.theme) update({ theme: profileTheme });
   }, [profileTheme, settings.theme, update]);
+  // A device the server no longer accepts keeps nothing of the child's (plan 15.3 step 9).
+  const unlinked = linked.state === 'unlinked';
+  useEffect(() => {
+    if (unlinked) void forget();
+  }, [unlinked, forget]);
   const navLink = 'rounded-xl bg-white px-4 py-3 text-lg font-bold text-ink';
   if (linked.state === 'loading') return null;
-  if (linked.state === 'unlinked') return <DeviceUnlinked />;
+  if (unlinked) return <DeviceUnlinked />;
   return (
     <ServerCoinsContext.Provider value={server}>
       <nav aria-label={t('app.name')} className="flex flex-wrap items-center justify-between gap-3 bg-primary px-4 py-3">
@@ -63,6 +79,7 @@ export function ChildLayout() {
           {t('nav.finish')}
         </Link>
       </nav>
+      <SyncStatus />
       <Outlet context={linked} />
     </ServerCoinsContext.Provider>
   );
@@ -84,8 +101,8 @@ export function GuideIcon() {
 export function ChildHome() {
   const { t } = useTranslation();
   const linked = useOutletContext<LinkedChild | undefined>();
-  // A linked device greets its own child; offline, the name is left out rather than guessed.
-  const name = linked?.state === 'linked' ? linked.nickname : linked?.state === 'offline' ? null : demoChild.nickname;
+  // A linked device greets its own child; offline, by the name this device saw last, or with no name.
+  const name = linked?.state === 'linked' ? linked.nickname : linked?.state === 'offline' ? (linked.nickname ?? null) : demoChild.nickname;
   return (
     <Page>
       <div className="flex items-center gap-4">

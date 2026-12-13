@@ -7,6 +7,7 @@ import { CoinsEarned } from '../rewards/CoinsEarned';
 import { todayKey } from '../rewards/RewardsProvider';
 import { useAuth } from '../auth/AuthProvider';
 import { useServerCoins } from '../child/ChildScreens';
+import { useSync } from '../sync/SyncProvider';
 import type { LinkedChild } from '../devices/useLinkedChild';
 import { routineSteps, type ChildRoutine, type RoutineStep } from './codes';
 
@@ -56,22 +57,38 @@ function DemoRoutine() {
 }
 
 // The routines the child's adults set up, with today's ticks from the server.
+// A copy is kept on the device, so the checklist still opens and ticks offline (plan 15.3).
 function FamilyRoutines() {
   const { t } = useTranslation();
   const { client } = useAuth();
+  const { readCache, writeCache, refreshKey, pending } = useSync();
   const [routines, setRoutines] = useState<ChildRoutine[] | 'error' | undefined>(undefined);
   const [openId, setOpenId] = useState<string | null>(null);
+  // Ticks still waiting to upload would be missing from the server's answer, so the device's copy wins
+  // until the outbox is empty.
+  const waiting = pending > 0;
 
   useEffect(() => {
     if (!client) return;
     let active = true;
-    void client.rpc('todays_routines').then(({ data, error }) => {
-      if (active) setRoutines(error ? 'error' : ((data as ChildRoutine[] | null) ?? []));
-    });
+    void (async () => {
+      const { data, error } = await client.rpc('todays_routines').then(
+        (r) => r,
+        () => ({ data: null, error: {} }),
+      );
+      const saved = await readCache<ChildRoutine[]>('routines');
+      if (error || (waiting && saved)) {
+        if (active) setRoutines(saved ?? 'error');
+        return;
+      }
+      const list = (data as ChildRoutine[] | null) ?? [];
+      void writeCache('routines', list);
+      if (active) setRoutines(list);
+    })();
     return () => {
       active = false;
     };
-  }, [client]);
+  }, [client, readCache, writeCache, refreshKey, waiting]);
 
   if (routines === undefined) return null;
   const open = routines !== 'error' ? (routines.find((r) => r.id === openId) ?? (routines.length === 1 ? routines[0] : undefined)) : undefined;
@@ -80,7 +97,14 @@ function FamilyRoutines() {
     return (
       <Checklist
         routine={open}
-        onChange={(done) => setRoutines((list) => (Array.isArray(list) ? list.map((r) => (r.id === open.id ? { ...r, done } : r)) : list))}
+        onChange={(done) =>
+          setRoutines((list) => {
+            if (!Array.isArray(list)) return list;
+            const next = list.map((r) => (r.id === open.id ? { ...r, done } : r));
+            void writeCache('routines', next);
+            return next;
+          })
+        }
       />
     );
   }
@@ -103,7 +127,7 @@ function FamilyRoutines() {
 
 function Checklist({ routine, onChange }: { routine: ChildRoutine; onChange: (done: RoutineStep[]) => void }) {
   const { t } = useTranslation();
-  const { client } = useAuth();
+  const { submit } = useSync();
   const server = useServerCoins();
   const [earned, setEarned] = useState<number | null>(null);
   const done = new Set(routine.done);
@@ -111,25 +135,22 @@ function Checklist({ routine, onChange }: { routine: ChildRoutine; onChange: (do
 
   const toggle = async (step: RoutineStep) => {
     const nowDone = !done.has(step);
-    // Show the tick at once; the server's answer then becomes the truth.
+    // Show the tick at once; the server's answer then becomes the truth. Offline, the tick waits in
+    // the outbox and stays on screen.
     onChange(nowDone ? [...routine.done, step] : routine.done.filter((s) => s !== step));
-    try {
-      const { data, error } = await client!.rpc('record_routine_step', {
-        p_event: crypto.randomUUID(),
-        p_routine: routine.id,
-        p_step: step,
-        p_done: nowDone,
-        p_client_time: new Date().toISOString(),
-      });
-      if (error || !data) return;
-      const result = data as { done: RoutineStep[]; completed: boolean; coins: number; earnedNow: boolean };
-      onChange(result.done);
-      if (result.earnedNow) {
-        setEarned(result.coins);
-        server?.refresh();
-      }
-    } catch {
-      // The tick stays on screen; uploading it later is the week 11 outbox.
+    const sent = await submit('record_routine_step', {
+      p_event: crypto.randomUUID(),
+      p_routine: routine.id,
+      p_step: step,
+      p_done: nowDone,
+      p_client_time: new Date().toISOString(),
+    });
+    if (sent.status !== 'sent' || !sent.data) return;
+    const result = sent.data as { done: RoutineStep[]; completed: boolean; coins: number; earnedNow: boolean };
+    onChange(result.done);
+    if (result.earnedNow) {
+      setEarned(result.coins);
+      server?.refresh();
     }
   };
 

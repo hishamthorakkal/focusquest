@@ -48,8 +48,9 @@ export default defineConfig(({ mode }) => ({
     tailwindcss(),
     injectContentSecurityPolicy(buildContentSecurityPolicy(loadEnv(mode, process.cwd(), 'VITE_').VITE_SUPABASE_URL)),
     VitePWA({
-      registerType: 'autoUpdate',
-      injectRegister: 'script',
+      // The app asks before switching to a new version (src/main.tsx).
+      registerType: 'prompt',
+      injectRegister: false,
       manifest: {
         name: 'FocusQuest',
         short_name: 'FocusQuest',

@@ -2,32 +2,26 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { feelingOptions, helpOptions, type FeelingCode, type HelpChoice } from './codes';
 import { BigButton, BigLink, Page, PageTitle } from '../../components/ui';
-import { useAuth } from '../auth/AuthProvider';
+import { useSync } from '../sync/SyncProvider';
 
 // Every feeling is accepted the same way; choosing help is optional (plan section 5, emotional wellbeing).
-// On a linked child device the check-in is sent as coded values, never free text. In the demo it stays
-// in memory. The child never sees an upload problem: a check-in that fails to send is simply not
-// stored (the offline outbox that retries it arrives in week 11).
+// On a linked child device the check-in is sent as coded values, never free text; offline it waits in
+// the device's outbox. In the demo it stays in memory. The child never sees an upload problem.
 export function Feelings() {
   const { t } = useTranslation();
-  const { client, device } = useAuth();
+  const { active, submit } = useSync();
   const [feeling, setFeeling] = useState<FeelingCode | null>(null);
   const [helpChosen, setHelpChosen] = useState(false);
 
   const choose = (help: HelpChoice) => {
     setHelpChosen(true);
-    if (client && device && feeling) {
-      void client
-        .rpc('record_feeling', {
-          p_id: crypto.randomUUID(),
-          p_feeling: feeling,
-          p_help: help,
-          p_client_time: new Date().toISOString(),
-        })
-        .then(
-          () => undefined,
-          () => undefined,
-        );
+    if (active && feeling) {
+      void submit('record_feeling', {
+        p_id: crypto.randomUUID(),
+        p_feeling: feeling,
+        p_help: help,
+        p_client_time: new Date().toISOString(),
+      });
     }
   };
 

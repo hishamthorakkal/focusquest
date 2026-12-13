@@ -5,6 +5,7 @@ import { BigButton, BigLink, Page, PageTitle } from '../../components/ui';
 import { appUrl } from '../../services/supabase';
 import { useAuth } from './AuthProvider';
 import { PRIVACY_NOTICE_VERSION } from './policy';
+import { useSync } from '../sync/SyncProvider';
 
 // Mirrors the server rule in supabase/config.jsonc: at least 10 characters with letters and digits.
 export function passwordIsAcceptable(password: string) {
@@ -122,6 +123,8 @@ function useReturnPath() {
 export function SignIn() {
   const { t } = useTranslation();
   const { client, adult, device, redirectError } = useAuth();
+  // Signing in here replaces the child device's session, and with it anything not yet uploaded.
+  const { pending } = useSync();
   const navigate = useNavigate();
   const returnPath = useReturnPath();
   const [email, setEmail] = useState('');
@@ -147,6 +150,7 @@ export function SignIn() {
       <PageTitle>{t('auth.signInTitle')}</PageTitle>
       {redirectError && <Message kind="error">{t('auth.linkFailed')}</Message>}
       {device && <Message kind="info">{t('devices.signInEndsChildMode')}</Message>}
+      {pending > 0 && <Message kind="error">{t('sync.signInLoses', { count: pending })}</Message>}
       <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
         <Field label={t('auth.email')} type="email" value={email} onChange={setEmail} autoComplete="email" />
         <Field label={t('auth.password')} type="password" value={password} onChange={setPassword} autoComplete="current-password" />

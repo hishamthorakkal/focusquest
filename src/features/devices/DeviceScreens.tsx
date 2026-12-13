@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { BigButton, BigLink, Page, PageTitle } from '../../components/ui';
 import { useAuth } from '../auth/AuthProvider';
 import { Field, Message, SubmitButton, Unavailable } from '../auth/AuthScreens';
@@ -13,6 +14,17 @@ interface DeviceRow {
   linked_at: string | null;
   expires_at: string | null;
   revoked_at: string | null;
+  last_seen_at: string | null;
+}
+
+// How long ago a device last reached the server. A device away for days may hold changes it has not
+// uploaded yet (plan 15.3 step 2).
+function lastSeenLabel(iso: string | null, t: TFunction, now = Date.now()) {
+  if (!iso) return t('devices.neverSeen');
+  const hours = (now - new Date(iso).getTime()) / 3_600_000;
+  if (hours < 1) return t('devices.seenRecently');
+  if (hours < 24) return t('devices.seenHours', { count: Math.floor(hours) });
+  return t('devices.seenDays', { count: Math.floor(hours / 24) });
 }
 
 const smallButton = 'min-h-12 rounded-xl border-2 border-primary bg-white px-4 font-semibold';
@@ -37,7 +49,7 @@ export function ChildDevices({ childId, isOwner, myId }: { childId: string; isOw
     let active = true;
     void client
       .from('child_device_sessions')
-      .select('id, label, linked_by, linked_at, expires_at, revoked_at')
+      .select('id, label, linked_by, linked_at, expires_at, revoked_at, last_seen_at')
       .eq('child_id', childId)
       .order('created_at')
       .then(({ data, error }) => {
@@ -93,7 +105,8 @@ export function ChildDevices({ childId, isOwner, myId }: { childId: string; isOw
               <li key={d.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white px-4 py-3">
                 <span className="text-lg">
                   <span className="font-semibold">{name}</span> ·{' '}
-                  {t('devices.linkedOn', { date: new Date(d.linked_at!).toLocaleDateString(i18n.language) })}
+                  {t('devices.linkedOn', { date: new Date(d.linked_at!).toLocaleDateString(i18n.language) })} ·{' '}
+                  {lastSeenLabel(d.last_seen_at, t)}
                 </span>
                 {(isOwner || d.linked_by === myId) && (
                   <button type="button" className={smallButton} onClick={() => void revoke(d.id)} aria-label={t('devices.revokeNamed', { name })}>

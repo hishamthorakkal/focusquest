@@ -5,17 +5,26 @@ import { AppRoutes } from '../src/app/App';
 import { RewardsProvider } from '../src/features/rewards/RewardsProvider';
 import { initialRewardsState, type RewardsState } from '../src/engine/rewards';
 import { AuthProvider } from '../src/features/auth/AuthProvider';
+import { SyncProvider } from '../src/features/sync/SyncProvider';
+import type { KeyValueStore } from '../src/features/sync/localStore';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
-export function renderAt(path: string, rewards: RewardsState = initialRewardsState, authClient: SupabaseClient | null = null) {
+export function renderAt(
+  path: string,
+  rewards: RewardsState = initialRewardsState,
+  authClient: SupabaseClient | null = null,
+  store?: KeyValueStore,
+) {
   return render(
     <SettingsProvider>
       <AuthProvider client={authClient}>
-        <RewardsProvider initial={rewards}>
-          <MemoryRouter initialEntries={[path]}>
-            <AppRoutes />
-          </MemoryRouter>
-        </RewardsProvider>
+        <SyncProvider store={store}>
+          <RewardsProvider initial={rewards}>
+            <MemoryRouter initialEntries={[path]}>
+              <AppRoutes />
+            </MemoryRouter>
+          </RewardsProvider>
+        </SyncProvider>
       </AuthProvider>
     </SettingsProvider>,
   );
