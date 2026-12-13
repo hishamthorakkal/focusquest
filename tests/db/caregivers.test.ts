@@ -47,6 +47,23 @@ describe('consent', () => {
     expect(row?.v).toBe(V);
   });
 
+  it('after the notice changes, the owner agrees again before inviting or linking devices', async () => {
+    const child = await newChild(owner, 'Mira');
+    // As if this child had been added under the earlier notice.
+    await db.query("update public.consent_records set policy_version = '2026-12-13-draft' where child_id = $1", [child]);
+    const link = () => errorCode(as(db, who(owner), () => db.query('select public.create_device_link($1)', [child])));
+    expect(await errorCode(invite(owner, child, emailOf(stranger)))).toBe('P0003');
+    expect(await link()).toBe('P0003');
+    // Agreeing to an outdated version does not count.
+    expect(await errorCode(as(db, who(owner), () => db.query('select public.record_consent($1, $2)', [child, '2026-12-13-draft'])))).toBe('P0003');
+    await as(db, who(owner), () => db.query('select public.record_consent($1, $2)', [child, V]));
+    expect(await link()).toBe('no error');
+    const versions = await as(db, who(owner), async () =>
+      (await db.query<{ v: string }>('select policy_version as v from public.consent_records where child_id = $1 order by created_at', [child])).map((r) => r.v));
+    // The earlier agreement stays on record next to the new one.
+    expect(versions).toEqual(['2026-12-13-draft', V]);
+  });
+
   it('a child can only be added with agreement to the current notice', async () => {
     const attempt = (version: string | null) =>
       errorCode(as(db, who(owner), () => db.query("select public.create_child('Ravi', '7-8', 'wild', $1)", [version])));

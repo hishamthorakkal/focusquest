@@ -75,6 +75,40 @@ describe('adding a child', () => {
   });
 });
 
+describe('after the privacy notice changes', () => {
+  it("asks on the child's page to agree to the new version, and records it", async () => {
+    const user = userEvent.setup();
+    const consent = [{ child_id: childId, policy_version: '2026-12-13-draft' }];
+    const { client, rpc } = fakeClient({
+      tables: { child_profiles: [child], consent_records: consent },
+      rpcs: {
+        child_guardians: () => ({ data: ownerView }),
+        record_consent: (args) => {
+          consent.push({ child_id: childId, policy_version: args.p_consent_version as string });
+          return { data: null };
+        },
+      },
+    });
+    render(`/account/child/${childId}`, client);
+    expect(await screen.findByRole('heading', { name: 'The privacy notice has changed' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Read the privacy notice' })).toHaveAttribute('href', '/privacy');
+    expect((await axe.run(document.body)).violations).toEqual([]);
+    await user.click(screen.getByRole('button', { name: 'I have read it and agree' }));
+    expect(rpc).toHaveBeenCalledWith('record_consent', { p_child: childId, p_consent_version: PRIVACY_NOTICE_VERSION });
+    await waitFor(() => expect(screen.queryByRole('heading', { name: 'The privacy notice has changed' })).not.toBeInTheDocument());
+  });
+
+  it('says nothing when the current version is already agreed', async () => {
+    const { client } = fakeClient({
+      tables: { child_profiles: [child], consent_records: [{ child_id: childId, policy_version: PRIVACY_NOTICE_VERSION }] },
+      rpcs: { child_guardians: () => ({ data: ownerView }) },
+    });
+    render(`/account/child/${childId}`, client);
+    expect(await screen.findByRole('heading', { name: 'Meera' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'The privacy notice has changed' })).not.toBeInTheDocument();
+  });
+});
+
 describe("a child's page, for the main parent", () => {
   const setup = (rpcs: Record<string, (args: Row) => RpcResult> = {}) =>
     fakeClient({

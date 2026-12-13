@@ -39,6 +39,8 @@ export function ChildDetails() {
   const [invitations, setInvitations] = useState<Invitation[]>([]);
   const [loadFailed, setLoadFailed] = useState(false);
   const [refresh, setRefresh] = useState(0);
+  const [consentCurrent, setConsentCurrent] = useState(true);
+  const [consentFailed, setConsentFailed] = useState(false);
 
   useEffect(() => {
     if (!client || !adult) return;
@@ -49,6 +51,18 @@ export function ChildDetails() {
       if (found.error) return setLoadFailed(true);
       setChild(found.data);
       if (!found.data) return;
+      // Whether this adult has agreed to the current notice for this child (readable only by them).
+      const agreed = await client
+        .from('consent_records')
+        .select('policy_version')
+        .eq('child_id', childId)
+        .eq('policy_version', PRIVACY_NOTICE_VERSION)
+        .then(
+          (r) => r,
+          () => ({ data: null, error: {} }),
+        );
+      if (!active) return;
+      setConsentCurrent(agreed.error ? true : (agreed.data as unknown[] | null)?.length !== 0);
       const list = await client.rpc('child_guardians', { p_child: childId });
       if (!active) return;
       if (list.error) return setLoadFailed(true);
@@ -102,11 +116,27 @@ export function ChildDetails() {
 
   const isOwner = guardians.some((g) => g.is_me && g.role === 'owner');
   const reload = () => setRefresh((n) => n + 1);
+  const agree = async () => {
+    const { error } = await client.rpc('record_consent', { p_child: childId, p_consent_version: PRIVACY_NOTICE_VERSION });
+    setConsentFailed(!!error);
+    if (!error) reload();
+  };
 
   return (
     <Page>
       <PageTitle>{child.nickname}</PageTitle>
       <p className="text-lg">{t('auth.ageBandValue', { band: child.age_band })}</p>
+      {!consentCurrent && (
+        <section className="flex flex-col gap-3 rounded-2xl border-2 border-primary bg-white p-4">
+          <h2 className="text-2xl font-bold">{t('family.consentTitle')}</h2>
+          <p className="text-lg">{t('family.consentBody', { name: child.nickname })}</p>
+          <Link to="/privacy" className={textLink}>
+            {t('family.consentRead')}
+          </Link>
+          {consentFailed && <Message kind="error">{t('family.consentFailed')}</Message>}
+          <BigButton onClick={() => void agree()}>{t('family.consentAgree')}</BigButton>
+        </section>
+      )}
       <nav aria-label={t('plan.dailyLife')} className="flex flex-col gap-3">
         <BigLink to={`/account/child/${childId}/plan`}>
           <span aria-hidden="true">🧭</span>

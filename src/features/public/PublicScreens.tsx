@@ -118,6 +118,8 @@ export function SettingsScreen() {
   );
 }
 
+const privacyRecords = ['support', 'routines', 'feelings', 'activities', 'goals', 'pauses', 'devices', 'lessons'] as const;
+
 export function Privacy() {
   const { t } = useTranslation();
   return (
@@ -128,7 +130,22 @@ export function Privacy() {
       <p className="text-lg">{t('privacy.body3')}</p>
       <h2 className="text-2xl font-bold">{t('privacy.accountsTitle')}</h2>
       <p className="text-lg">{t('privacy.accounts1')}</p>
+      <p className="text-lg">{t('privacy.childProfile')}</p>
+      <h2 className="text-2xl font-bold">{t('privacy.recordsTitle')}</h2>
+      <ul className="flex list-disc flex-col gap-1 ps-6 text-lg">
+        {privacyRecords.map((key) => (
+          <li key={key}>{t(`privacy.records.${key}`)}</li>
+        ))}
+      </ul>
+      <p className="text-lg">{t('privacy.noFreeText')}</p>
+      <h2 className="text-2xl font-bold">{t('privacy.whoTitle')}</h2>
       <p className="text-lg">{t('privacy.accounts2')}</p>
+      <p className="text-lg">{t('privacy.whoDevice')}</p>
+      <p className="text-lg">{t('privacy.whoOperators')}</p>
+      <h2 className="text-2xl font-bold">{t('privacy.whereTitle')}</h2>
+      <p className="text-lg">{t('privacy.whereServer')}</p>
+      <p className="text-lg">{t('privacy.whereDevice')}</p>
+      <h2 className="text-2xl font-bold">{t('privacy.deleteTitle')}</h2>
       <p className="text-lg">{t('privacy.accounts3')}</p>
       <p>{t('privacy.version', { version: PRIVACY_NOTICE_VERSION })}</p>
     </Page>

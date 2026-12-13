@@ -298,7 +298,12 @@
     "acceptNewAccount": "No account yet? Create one with that email, confirm it, then open the invitation link again.",
     "acceptIntro": "You're signed in as {{email}}. The invitation works only if it was sent to this address.",
     "inviteInvalid": "This invitation can't be used. It may have expired, been cancelled or used already, or it was sent to a different email. Ask the parent for a new link.",
-    "accept": "Accept invitation"
+    "accept": "Accept invitation",
+    "consentTitle": "The privacy notice has changed",
+    "consentBody": "It now lists everything FocusQuest records. Until you agree to the new version, you can’t invite caregivers or link devices for {{name}}. Everything else keeps working.",
+    "consentRead": "Read the privacy notice",
+    "consentAgree": "I have read it and agree",
+    "consentFailed": "Your agreement could not be saved. Reload the page and try again."
   },
   "devices": {
     "title": "Child's devices",
@@ -751,13 +756,33 @@
   },
   "privacy": {
     "title": "Privacy",
-    "body1": "This demo does not collect or send any information.",
+    "body1": "The child and parent demos do not collect or send any information.",
+    "accountsTitle": "Parent accounts",
+    "accounts1": "For each parent or caregiver, FocusQuest stores your email address, your language and time zone, and which version of this notice you agreed to for each child.",
+    "childProfile": "For each child, only a nickname, an age band and an adventure world. No full names, birth dates, photos, school, diagnoses or medical details.",
+    "recordsTitle": "What FocusQuest records",
+    "records": {
+      "support": "The support profile you fill in: interests, strengths, things that are hard and what helps, each chosen from a list.",
+      "routines": "The child's routines and which steps were ticked each day.",
+      "feelings": "Feelings check-ins from the child’s device: the feeling chosen and whether the child wanted help.",
+      "activities": "Today's plan you choose, which activities the child started, paused, skipped or finished, and the coins earned.",
+      "goals": "Goals you set and the observations you record, as numbers and choices from a list.",
+      "pauses": "When you pause activities, for how long, and the reason you chose.",
+      "devices": "For each linked device: the name you gave it, when it was linked, and when it last connected.",
+      "lessons": "Your own progress through the parent lessons."
+    },
+    "noFreeText": "Apart from device names, everything is chosen from fixed options: FocusQuest has no place to type notes about a child.",
+    "whoTitle": "Who can see it",
+    "accounts2": "Only you and the caregivers you invite can see your child's information. Caregivers can't change the child's profile.",
+    "whoDevice": "A linked device sees only its own child's plan, routines and coins. It cannot see the support profile, goals, observations, pauses or suggestions.",
+    "whoOperators": "The people running this prototype can reach the database to maintain it.",
+    "whereTitle": "Where it is kept",
+    "whereServer": "On Supabase servers in Seoul, South Korea.",
+    "whereDevice": "A linked child device also keeps a copy of today's plan, routines, the child's nickname, world and coin balance, and any changes not yet uploaded, in the browser's own storage. It is deleted when the device is unlinked or an adult signs in on it.",
+    "deleteTitle": "Removing a child",
+    "accounts3": "You can remove a child at any time. Their profile and everything recorded about them is deleted, and their caregivers and devices lose access. A security log of actions taken, such as adding a child, inviting a caregiver or pausing activities, is kept. It records who did what and when, with no details about the child.",
     "body2": "Your settings (language, world and motion) are saved only in this browser.",
     "body3": "A full privacy notice will be published before any family uses FocusQuest.",
-    "accountsTitle": "Parent accounts",
-    "accounts1": "When accounts are switched on, FocusQuest stores your email address and, for each child, only a nickname and an age band. No full names, birth dates or diagnoses.",
-    "accounts2": "Only you and the caregivers you invite can see your child's profile. Caregivers can't change it.",
-    "accounts3": "You can remove a child at any time. Their profile and everything linked to it is deleted, and their caregivers lose access.",
     "version": "Notice version: {{version}} (draft, not yet reviewed)"
   },
   "notFound": {
