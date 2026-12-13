@@ -16,7 +16,8 @@
   "landing": {
     "intro": "A preview of the FocusQuest prototype. Nothing you do here is sent to any server.",
     "child": "Child demo",
-    "parent": "Parent demo"
+    "parent": "Parent demo",
+    "introConnected": "A preview of the FocusQuest prototype. The child and parent demos stay in this browser and send nothing. Parent accounts and linked child devices save to the FocusQuest server, so use only made-up children for now."
   },
   "child": {
     "greeting": "Hi, {{name}}!",

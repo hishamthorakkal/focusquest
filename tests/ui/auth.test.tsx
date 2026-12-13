@@ -6,7 +6,6 @@ import { renderAt } from '../render';
 import { initialRewardsState } from '../../src/engine/rewards';
 import { passwordIsAcceptable } from '../../src/features/auth/AuthScreens';
 import { PRIVACY_NOTICE_VERSION } from '../../src/features/auth/policy';
-
 type Children = { id: string; nickname: string; age_band: string; theme: string }[];
 
 function fakeClient({ signedIn = false, children = [] as Children } = {}) {
@@ -50,6 +49,16 @@ describe('without a backend (the public demo)', () => {
   it('does not offer parent sign in on the start page', () => {
     render('/', null);
     expect(screen.queryByRole('link', { name: 'Parent sign in' })).not.toBeInTheDocument();
+    expect(screen.getByText(/Nothing you do here is sent to any server/)).toBeInTheDocument();
+  });
+});
+
+describe('with a backend', () => {
+  it('the start page says what is saved to the server, and never that nothing is', async () => {
+    render('/', fakeClient().client);
+    expect(await screen.findByRole('link', { name: 'Parent sign in' })).toBeInTheDocument();
+    expect(screen.getByText(/Parent accounts and linked child devices save to the FocusQuest server/)).toBeInTheDocument();
+    expect(screen.queryByText(/Nothing you do here is sent/)).not.toBeInTheDocument();
   });
 });
 

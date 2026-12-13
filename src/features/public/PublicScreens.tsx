@@ -15,7 +15,8 @@ export function Landing() {
     <Page>
       <PageTitle>{t('app.name')}</PageTitle>
       <p className="text-2xl font-semibold">{t('app.tagline')}</p>
-      <p className="text-lg">{t('landing.intro')}</p>
+      {/* With a backend, accounts and linked devices save to it; only the demos stay in this browser. */}
+      <p className="text-lg">{client ? t('landing.introConnected') : t('landing.intro')}</p>
       <BigLink to="/child">{device ? t('devices.startChildMode') : t('landing.child')}</BigLink>
       <BigLink to="/parent" variant="secondary">
         {t('landing.parent')}
