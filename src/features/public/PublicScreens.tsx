@@ -1,0 +1,100 @@
+import { useId } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useSettings } from '../../app/settings';
+import { languages, type Language } from '../../i18n';
+import { themes, type ThemeId } from '../../themes';
+import { BigButton, BigLink, Page, PageTitle } from '../../components/ui';
+
+export function Landing() {
+  const { t } = useTranslation();
+  return (
+    <Page>
+      <PageTitle>{t('app.name')}</PageTitle>
+      <p className="text-2xl font-semibold">{t('app.tagline')}</p>
+      <p className="text-lg">{t('landing.intro')}</p>
+      <BigLink to="/child">{t('landing.child')}</BigLink>
+      <BigLink to="/parent" variant="secondary">
+        {t('landing.parent')}
+      </BigLink>
+    </Page>
+  );
+}
+
+export function SettingsScreen() {
+  const { t } = useTranslation();
+  const { settings, update } = useSettings();
+  const motionId = useId();
+  return (
+    <Page>
+      <PageTitle>{t('settings.title')}</PageTitle>
+
+      <fieldset className="flex flex-col gap-3">
+        <legend className="mb-2 text-2xl font-bold">{t('settings.language')}</legend>
+        {(Object.keys(languages) as Language[]).map((id) => (
+          <BigButton
+            key={id}
+            onClick={() => update({ language: id })}
+            variant={settings.language === id ? 'primary' : 'secondary'}
+            pressed={settings.language === id}
+          >
+            <span lang={id}>{languages[id]}</span>
+          </BigButton>
+        ))}
+      </fieldset>
+
+      <fieldset className="flex flex-col gap-3">
+        <legend className="mb-2 text-2xl font-bold">{t('settings.theme')}</legend>
+        {(Object.keys(themes) as ThemeId[]).map((id) => (
+          <BigButton
+            key={id}
+            onClick={() => update({ theme: id })}
+            variant={settings.theme === id ? 'primary' : 'secondary'}
+            pressed={settings.theme === id}
+          >
+            <span aria-hidden="true">{themes[id].guideIcon}</span>
+            {t(`themes.${id}.name`)}
+          </BigButton>
+        ))}
+      </fieldset>
+
+      <div className="flex items-center gap-4 rounded-2xl border-2 border-primary bg-white px-5 py-4">
+        <input
+          id={motionId}
+          type="checkbox"
+          checked={settings.reduceMotion}
+          onChange={(e) => update({ reduceMotion: e.target.checked })}
+          aria-describedby={`${motionId}-help`}
+          className="size-8 accent-[var(--fq-primary)]"
+        />
+        <div>
+          <label htmlFor={motionId} className="text-xl font-bold">
+            {t('settings.motion')}
+          </label>
+          <p id={`${motionId}-help`}>{t('settings.motionHelp')}</p>
+        </div>
+      </div>
+    </Page>
+  );
+}
+
+export function Privacy() {
+  const { t } = useTranslation();
+  return (
+    <Page>
+      <PageTitle>{t('privacy.title')}</PageTitle>
+      <p className="text-lg">{t('privacy.body1')}</p>
+      <p className="text-lg">{t('privacy.body2')}</p>
+      <p className="text-lg">{t('privacy.body3')}</p>
+    </Page>
+  );
+}
+
+export function NotFound() {
+  const { t } = useTranslation();
+  return (
+    <Page>
+      <PageTitle>{t('notFound.title')}</PageTitle>
+      <BigLink to="/">{t('nav.start')}</BigLink>
+    </Page>
+  );
+}

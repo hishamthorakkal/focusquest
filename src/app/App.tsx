@@ -1,0 +1,65 @@
+import { HashRouter, Link, Outlet, Route, Routes } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { SettingsProvider } from './settings';
+import { DemoBanner } from '../components/ui';
+import { ChildHome, ChildLayout, SessionEnd } from '../features/child/ChildScreens';
+import { Mission } from '../features/adventure/Mission';
+import { Routine } from '../features/routines/Routine';
+import { Feelings } from '../features/feelings/Feelings';
+import { ParentDemo } from '../features/parent/ParentDemo';
+import { Landing, NotFound, Privacy, SettingsScreen } from '../features/public/PublicScreens';
+
+function SiteLayout() {
+  const { t } = useTranslation();
+  const link = 'rounded-lg px-3 py-2 font-semibold underline';
+  return (
+    <div className="flex min-h-dvh flex-col">
+      <DemoBanner />
+      <Outlet />
+      <footer className="flex flex-wrap justify-center gap-2 px-4 py-4">
+        <Link to="/" className={link}>
+          {t('nav.start')}
+        </Link>
+        <Link to="/settings" className={link}>
+          {t('nav.settings')}
+        </Link>
+        <Link to="/privacy" className={link}>
+          {t('nav.privacy')}
+        </Link>
+      </footer>
+    </div>
+  );
+}
+
+// Hash routing works on GitHub Pages without server rewrites (plan 15). Auth will use PKCE so that sign-in
+// redirects return a code in the query string and never compete with the hash route (plan 15.6).
+export function AppRoutes() {
+  return (
+    <Routes>
+      <Route element={<SiteLayout />}>
+        <Route index element={<Landing />} />
+        <Route path="child" element={<ChildLayout />}>
+          <Route index element={<ChildHome />} />
+          <Route path="adventure" element={<Mission />} />
+          <Route path="routines" element={<Routine />} />
+          <Route path="feelings" element={<Feelings />} />
+          <Route path="done" element={<SessionEnd />} />
+        </Route>
+        <Route path="parent" element={<ParentDemo />} />
+        <Route path="settings" element={<SettingsScreen />} />
+        <Route path="privacy" element={<Privacy />} />
+        <Route path="*" element={<NotFound />} />
+      </Route>
+    </Routes>
+  );
+}
+
+export function App() {
+  return (
+    <SettingsProvider>
+      <HashRouter>
+        <AppRoutes />
+      </HashRouter>
+    </SettingsProvider>
+  );
+}

@@ -1,0 +1,60 @@
+@import 'tailwindcss';
+@import '@fontsource/noto-sans-malayalam/400.css';
+@import '@fontsource/noto-sans-malayalam/700.css';
+
+/* Theme colours are swapped by data-theme on <html>. Text on primary and ink on surface meet WCAG AA. */
+:root,
+[data-theme='wild'] {
+  --fq-primary: #1f6f43;
+  --fq-primary-ink: #ffffff;
+  --fq-surface: #f3f8f1;
+  --fq-accent: #fbe7a1;
+}
+
+[data-theme='robo'] {
+  --fq-primary: #1d4e89;
+  --fq-primary-ink: #ffffff;
+  --fq-surface: #f1f5fb;
+  --fq-accent: #ffd9b3;
+}
+
+@theme inline {
+  --color-primary: var(--fq-primary);
+  --color-primary-ink: var(--fq-primary-ink);
+  --color-surface: var(--fq-surface);
+  --color-accent: var(--fq-accent);
+  --color-ink: #1b1b1b;
+  --font-sans: system-ui, 'Noto Sans Malayalam', sans-serif;
+}
+
+html {
+  color: var(--color-ink);
+  background: var(--fq-surface);
+}
+
+/* Malayalam script needs more line height to avoid clipped vowel signs. */
+html:lang(ml) body {
+  line-height: 1.75;
+}
+
+:focus-visible {
+  outline: 3px solid var(--fq-primary);
+  outline-offset: 3px;
+}
+
+.reduce-motion *,
+.reduce-motion *::before,
+.reduce-motion *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

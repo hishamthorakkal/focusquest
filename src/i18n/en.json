@@ -1,0 +1,122 @@
+{
+  "app": {
+    "name": "FocusQuest",
+    "tagline": "Discover your everyday superpowers"
+  },
+  "demo": {
+    "banner": "Demo with made-up data and placeholder content. Not for use with children yet."
+  },
+  "nav": {
+    "home": "Home",
+    "finish": "Finish for today",
+    "start": "Start page",
+    "settings": "Settings",
+    "privacy": "Privacy"
+  },
+  "landing": {
+    "intro": "A preview of the FocusQuest prototype. Nothing you do here is sent to any server.",
+    "child": "Child demo",
+    "parent": "Parent demo"
+  },
+  "child": {
+    "greeting": "Hi, {{name}}!",
+    "adventure": "Today's Adventure",
+    "routines": "My Routines",
+    "feelings": "How I Feel"
+  },
+  "mission": {
+    "stepOf": "Step {{current}} of {{total}}",
+    "done": "Done",
+    "skip": "Skip this step",
+    "break": "Take a break",
+    "breakTitle": "Break time",
+    "breakBody": "Have a stretch, a drink of water or a wiggle. Come back when you are ready.",
+    "ready": "I'm ready",
+    "finishedTitle": "You gave it a go!",
+    "finishedBody": "Trying is what counts. Show a grown-up what you did.",
+    "steps": {
+      "watch": "Watch {{guide}} get ready",
+      "find": "Find your notebook",
+      "open": "Open it to a clean page",
+      "try": "Try one thing"
+    }
+  },
+  "routines": {
+    "title": "Morning routine",
+    "allDone": "All done! Nice work getting ready.",
+    "steps": {
+      "wake": "Get out of bed",
+      "wash": "Wash your face and brush your teeth",
+      "dress": "Get dressed",
+      "bag": "Pack your school bag"
+    }
+  },
+  "feelings": {
+    "title": "How do you feel right now?",
+    "options": {
+      "happy": "Happy",
+      "calm": "Calm",
+      "worried": "Worried",
+      "cross": "Cross",
+      "tired": "Tired",
+      "notSure": "Not sure"
+    },
+    "helpTitle": "What would help?",
+    "help": {
+      "adult": "Talk to a grown-up",
+      "quiet": "A quiet space",
+      "move": "Move my body",
+      "nothing": "Nothing right now"
+    },
+    "thanks": "Thanks for telling me. All feelings are okay."
+  },
+  "done": {
+    "title": "That's all for today",
+    "body": "See you next time! How about some time away from the screen?",
+    "ideas": "Ideas",
+    "idea1": "Build something from cardboard",
+    "idea2": "Draw a creature",
+    "idea3": "Explore outside with a grown-up"
+  },
+  "parent": {
+    "title": "Parent area (demo)",
+    "note": "Illustrative figures for a made-up family. They are not expected results.",
+    "goal": "Goal: starting homework",
+    "baseline": "Start",
+    "current": "Now",
+    "missing": "No data yet",
+    "minutes_one": "{{count}} minute",
+    "minutes_other": "{{count}} minutes",
+    "times_one": "{{count}} time",
+    "times_other": "{{count}} times",
+    "days": "{{count}} of 7 days",
+    "metrics": {
+      "latency": "Time to start homework",
+      "reminders": "Reminders needed",
+      "transitions": "Calm endings to screen time",
+      "participation": "Joining in at school"
+    },
+    "coaching": "Today's coaching tip",
+    "coachingBody": "Placeholder: coaching content will appear here after specialist review."
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "theme": "Adventure world",
+    "motion": "Reduce motion",
+    "motionHelp": "Turns off animations."
+  },
+  "themes": {
+    "wild": { "name": "Wild Explorers", "guide": "Moss" },
+    "robo": { "name": "Robo Builders", "guide": "Bolt" }
+  },
+  "privacy": {
+    "title": "Privacy",
+    "body1": "This demo does not collect or send any information.",
+    "body2": "Your settings (language, world and motion) are saved only in this browser.",
+    "body3": "A full privacy notice will be published before any family uses FocusQuest."
+  },
+  "notFound": {
+    "title": "Page not found"
+  }
+}
