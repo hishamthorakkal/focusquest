@@ -4,7 +4,31 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    groups:
+      # ESLint, its config and its plugins must move together; a lone major bump of one fails to install.
+      # Major updates are currently blocked upstream: eslint-plugin-jsx-a11y supports ESLint 9 at most.
+      lint-tooling:
+        patterns:
+          - eslint
+          - '@eslint/*'
+          - 'eslint-plugin-*'
+          - typescript-eslint
+      # Patch and minor updates of everything else, in one weekly pull request.
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
+        exclude-patterns:
+          - eslint
+          - '@eslint/*'
+          - 'eslint-plugin-*'
+          - typescript-eslint
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    groups:
+      # All workflow actions in one pull request, so every job in ci.yml stays on the same versions.
+      actions:
+        patterns:
+          - '*'
