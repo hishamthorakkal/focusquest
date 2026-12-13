@@ -417,6 +417,8 @@
     "linkToday": "Today's plan",
     "linkRoutines": "Routines",
     "linkProgress": "Goals and progress",
+    "linkSupport": "Suggestions and support",
+    "paused": "New activities are paused for now, so a plan can't be set. Resume them on the Suggestions and support page.",
     "title": "Today's plan for {{name}}",
     "intro": "Choose up to {{max}} activities for today, in the order they should appear. Only reviewed activities can be chosen. Today follows your family's time zone.",
     "noneAvailable": "No reviewed activities are available yet. Activities appear here once FocusQuest's reviewers have approved and published them.",
@@ -545,6 +547,79 @@
     "chooseMeasure": "Choose what to notice.",
     "addGoal": "Add goal",
     "goalSaved": "Goal added. Record a few days to see where you are starting."
+  },
+  "support": {
+    "title": "Suggestions and support for {{name}}",
+    "intro": "Suggestions come from simple, fixed rules that look at the last one or two weeks of feelings check-ins, activities and goals. They are ideas for you to consider, never changes made for you.",
+    "couldNotLoad": "Suggestions can't be loaded right now. Please try again later.",
+    "pauseTitle": "Pause new activities",
+    "pauseHelp": "If your child is having a hard time, you can pause new activities for a few days. Routines and feelings check-ins keep working.",
+    "reason": "Why (optional to share, helps the suggestions)",
+    "reasons": {
+      "distress": "My child seems upset or worried",
+      "conflict": "There's been more conflict",
+      "tired": "My child is tired",
+      "unwell": "My child is unwell",
+      "other": "Something else"
+    },
+    "howLong": "For how long",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "pause": "Pause new activities",
+    "paused": "New activities are paused.",
+    "pausedTitle": "New activities are paused",
+    "pausedBody": "Until {{day}}. Your child's device shows no planned activities; routines and feelings check-ins still work.",
+    "resume": "Resume activities now",
+    "resumed": "Activities are back on.",
+    "suggestionsTitle": "Suggestions",
+    "none": "No suggestions right now. They appear when there's enough recorded to go on.",
+    "safety": "Safety first",
+    "forGoal": "About: {{goal}}",
+    "rule": "Rule {{id}}",
+    "placeholder": "These rules and their thresholds are placeholders that FocusQuest's child psychologist still has to review.",
+    "codes": {
+      "pauseAndReview": {
+        "title": "Pause and take stock",
+        "body": "Your child has felt worried or cross on several days this week. Consider pausing new activities for a few days, offering comfort and quiet time, and noticing what might be hard right now. If this continues, talk to your child's doctor or a counsellor."
+      },
+      "offerRest": {
+        "title": "Offer more rest",
+        "body": "Your child has seemed tired or taken many breaks. Shorter activities, fewer of them, or a day off can help. Breaks are always fine."
+      },
+      "makeTimeToTalk": {
+        "title": "Make time to talk",
+        "body": "Your child has often chosen help from a grown-up. Find a calm moment to be together and listen, without needing to fix anything."
+      },
+      "simplify": {
+        "title": "Make activities simpler",
+        "body": "Many planned activities weren't finished or were skipped. Try fewer or shorter ones, and notice what gets in the way, such as time of day, noise or tiredness."
+      },
+      "maintainOrStepUp": {
+        "title": "Keep going",
+        "body": "Most planned activities were finished comfortably. Keep the same plan, or add a small step only if your child is enjoying it."
+      },
+      "prioritiseRealWorld": {
+        "title": "Focus on everyday practice",
+        "body": "Your child is doing well in the app, but this goal hasn't moved yet. Spend more time practising in the real situation, together, than on the screen."
+      },
+      "visualCues": {
+        "title": "Try a picture cue",
+        "body": "Several reminders are still needed. A printed routine card or a picture where the task happens can do some of the reminding for you."
+      },
+      "reducePrompts": {
+        "title": "Step back a little",
+        "body": "This is going better than at the start. Try giving one reminder fewer, and notice your child's effort when they start on their own."
+      },
+      "reviewStrategy": {
+        "title": "Review the approach",
+        "body": "After many recorded days this hasn't changed. It may be time to try a different approach, and to ask your child's doctor, teacher or a specialist for guidance."
+      }
+    },
+    "helpTitle": "Getting help",
+    "helpUrgent": "If anyone is in immediate danger, call 112.",
+    "helpPersistent": "If difficulties with learning, sleep or development continue, talk to your child's doctor about an assessment.",
+    "helpAggression": "If there is serious aggression or anyone is getting hurt, ask a doctor or mental health professional for help.",
+    "helpMedication": "Never stop medication or an existing therapy because of anything in this app. Talk to the professional who prescribed it."
   },
   "academy": {
     "title": "Parent Academy",

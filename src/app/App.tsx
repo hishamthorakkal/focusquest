@@ -16,6 +16,7 @@ import { Setup } from '../features/onboarding/Setup';
 import { ContentReview } from '../features/review/ContentReview';
 import { TodayPlan } from '../features/plans/TodayPlan';
 import { Progress } from '../features/progress/Progress';
+import { Suggestions } from '../features/adapt/Suggestions';
 import { AcademyList, DemoLesson, LessonPage } from '../features/academy/Academy';
 import { ParentRoutines } from '../features/routines/ParentRoutines';
 import { DemoRoutineCard, RoutineCardPage } from '../features/routines/RoutineCard';
@@ -71,6 +72,7 @@ export function AppRoutes() {
         <Route path="parent/card/:name" element={<DemoRoutineCard />} />
         <Route path="parent/academy" element={<DemoLesson />} />
         <Route path="account/child/:childId/progress" element={<Progress />} />
+        <Route path="account/child/:childId/support" element={<Suggestions />} />
         <Route path="academy" element={<AcademyList />} />
         <Route path="academy/:lessonId" element={<LessonPage />} />
         <Route path="signin" element={<SignIn />} />

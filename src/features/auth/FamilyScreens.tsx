@@ -120,6 +120,10 @@ export function ChildDetails() {
           <span aria-hidden="true">📈</span>
           {t('plan.linkProgress')}
         </BigLink>
+        <BigLink to={`/account/child/${childId}/support`} variant="secondary">
+          <span aria-hidden="true">🧡</span>
+          {t('plan.linkSupport')}
+        </BigLink>
       </nav>
       <ChildSummary childId={childId} nickname={child.nickname} isOwner={isOwner} />
       <GuardianList childId={childId} guardians={guardians} isOwner={isOwner} onChange={reload} />

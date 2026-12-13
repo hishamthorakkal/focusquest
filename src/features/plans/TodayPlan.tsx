@@ -77,7 +77,8 @@ export function TodayPlan() {
     setBusy(true);
     const { error } = await client.rpc('assign_daily_plan', { p_child: childId, p_versions: chosen });
     setBusy(false);
-    setNotice(error ? { kind: 'error', text: t(error.code === 'P0001' ? 'plan.tooManyChanges' : 'auth.tryLater') } : { kind: 'info', text: t('plan.saved') });
+    const problem = error?.code === 'P0001' ? 'plan.tooManyChanges' : error?.code === '55000' ? 'plan.paused' : 'auth.tryLater';
+    setNotice(error ? { kind: 'error', text: t(problem) } : { kind: 'info', text: t('plan.saved') });
     setRefresh((n) => n + 1);
   };
 
