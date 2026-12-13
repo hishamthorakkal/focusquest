@@ -366,6 +366,81 @@
     "none": "No check-ins in the last 14 days.",
     "note": "Every feeling is okay. These are for understanding, not for scoring."
   },
+  "review": {
+    "title": "Content review",
+    "staffOnly": "This page is for FocusQuest's content reviewers.",
+    "intro": "Every version needs approval at four stages: clinical, safety, language and accessibility. Each stage is approved by a reviewer for that stage, and never by the person who submitted it. Approved content cannot be changed; a correction is a new version.",
+    "yourRoles": "Your roles: {{roles}}",
+    "roles": {
+      "admin": "content admin",
+      "clinical_reviewer": "clinical reviewer",
+      "safety_reviewer": "safety reviewer",
+      "language_reviewer": "language reviewer",
+      "accessibility_reviewer": "accessibility reviewer"
+    },
+    "groups": {
+      "in_review": "Waiting for review",
+      "approved": "Approved",
+      "changes_requested": "Changes requested"
+    },
+    "none": "None.",
+    "itemTitle": "{{id}}, version {{version}}",
+    "kinds": {
+      "mission": "Mission",
+      "demonstration": "Demonstration",
+      "routine": "Routine",
+      "lesson": "Parent lesson"
+    },
+    "isPublished": "Published",
+    "ageBands": "Ages: {{bands}}",
+    "coins": "Coins: {{amount}}",
+    "stages": {
+      "clinical": "Clinical",
+      "safety": "Safety",
+      "language": "Language",
+      "accessibility": "Accessibility"
+    },
+    "decisions": {
+      "approved": "approved",
+      "changes_requested": "changes requested",
+      "waiting": "waiting"
+    },
+    "byYou": "(by you)",
+    "ownSubmission": "You submitted this version, so you can't review it.",
+    "approve": "Approve: {{stage}}",
+    "requestChanges": "Request changes: {{stage}}",
+    "publish": "Publish",
+    "rollBack": "Roll back to this version",
+    "unpublish": "Unpublish",
+    "saved": "Review saved.",
+    "published": "Published.",
+    "unpublished": "Unpublished. Plans that already include it keep it.",
+    "submitted": "Submitted for review.",
+    "submitTitle": "Submit a new version",
+    "submitIntro": "Use placeholder or reviewed wording only, never anything about a real child.",
+    "itemId": "Item id",
+    "itemIdHelp": "Capital letters, digits and underscores, for example EF_TASK_START_001. The same id makes a new version.",
+    "kind": "Kind",
+    "body": "Content (JSON)",
+    "submit": "Submit for review",
+    "problemsTitle": "Please fix:",
+    "problems": {
+      "id": "The item id must start with a capital letter and use only capital letters, digits and underscores.",
+      "json": "The content isn't valid JSON.",
+      "notObject": "The content must be a JSON object.",
+      "unknownField": "Remove fields other than title, steps, ageBands and (for missions) coins.",
+      "title": "The title needs English and Malayalam text, up to 80 characters each.",
+      "steps": "Give 1 to 8 steps, each with English and Malayalam text up to 200 characters.",
+      "ageBands": "Give at least one age band: 5-6, 7-8 or 9-10.",
+      "coins": "Missions need whole-number coins from 0 to 50."
+    },
+    "errors": {
+      "signInAgain": "For safety, sign in again before making review decisions.",
+      "alreadyDecided": "This version was already decided. The list has been refreshed.",
+      "notAllowed": "Your role doesn't allow that.",
+      "invalid": "The server refused this content. Check it against the rules above."
+    }
+  },
   "themes": {
     "wild": { "name": "Wild Explorers", "guide": "Moss" },
     "robo": { "name": "Robo Builders", "guide": "Bolt" }
