@@ -11,6 +11,7 @@ import { Landing, NotFound, Privacy, SettingsScreen } from '../features/public/P
 import { RewardsProvider } from '../features/rewards/RewardsProvider';
 import { AuthProvider } from '../features/auth/AuthProvider';
 import { AcceptInvite, ChildDetails } from '../features/auth/FamilyScreens';
+import { LinkDevice } from '../features/devices/DeviceScreens';
 import {
   Account,
   ForgotPassword,
@@ -67,6 +68,7 @@ export function AppRoutes() {
         <Route path="account" element={<Account />} />
         <Route path="account/child/:childId" element={<ChildDetails />} />
         <Route path="invite/:token" element={<AcceptInvite />} />
+        <Route path="link-device" element={<LinkDevice />} />
         <Route path="settings" element={<SettingsScreen />} />
         <Route path="privacy" element={<Privacy />} />
         <Route path="*" element={<NotFound />} />

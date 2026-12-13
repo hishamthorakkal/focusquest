@@ -6,6 +6,7 @@ import { appUrl } from '../../services/supabase';
 import { useAuth } from './AuthProvider';
 import { ConsentCheck, Field, Message, SubmitButton, Unavailable, input, textLink } from './AuthScreens';
 import { PRIVACY_NOTICE_VERSION } from './policy';
+import { ChildDevices } from '../devices/DeviceScreens';
 
 interface Guardian {
   parent_id: string;
@@ -29,7 +30,7 @@ export const inviteLink = (token: string) => `${appUrl()}#/invite/${token}`;
 export function ChildDetails() {
   const { t } = useTranslation();
   const { childId = '' } = useParams();
-  const { client, session, loading } = useAuth();
+  const { client, session, adult, loading } = useAuth();
   const navigate = useNavigate();
   // undefined while loading; null when the child does not exist or is not this adult's.
   const [child, setChild] = useState<{ nickname: string; age_band: string } | null | undefined>(undefined);
@@ -39,7 +40,7 @@ export function ChildDetails() {
   const [refresh, setRefresh] = useState(0);
 
   useEffect(() => {
-    if (!client || !session) return;
+    if (!client || !adult) return;
     let active = true;
     void (async () => {
       const found = await client.from('child_profiles').select('nickname, age_band').eq('id', childId).maybeSingle();
@@ -67,11 +68,11 @@ export function ChildDetails() {
     return () => {
       active = false;
     };
-  }, [client, session, childId, refresh]);
+  }, [client, adult, childId, refresh]);
 
   if (!client) return <Unavailable />;
   if (loading) return null;
-  if (!session) return <Navigate to="/signin" replace state={{ from: `/account/child/${childId}` }} />;
+  if (!adult || !session) return <Navigate to="/signin" replace state={{ from: `/account/child/${childId}` }} />;
 
   const back = (
     <Link to="/account" className={textLink}>
@@ -106,6 +107,7 @@ export function ChildDetails() {
       <PageTitle>{child.nickname}</PageTitle>
       <p className="text-lg">{t('auth.ageBandValue', { band: child.age_band })}</p>
       <GuardianList childId={childId} guardians={guardians} isOwner={isOwner} onChange={reload} />
+      <ChildDevices childId={childId} isOwner={isOwner} myId={session.user.id} />
       {isOwner && <InviteCaregiver childId={childId} onInvited={reload} />}
       {isOwner && invitations.length > 0 && <PendingInvitations invitations={invitations} onChange={reload} />}
       {isOwner && <RemoveChild childId={childId} nickname={child.nickname} onRemoved={() => navigate('/account', { replace: true })} />}
@@ -308,7 +310,7 @@ export function AcceptInvite() {
   const { token = '' } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
-  const { client, session, loading } = useAuth();
+  const { client, session, adult, loading } = useAuth();
   const [agreed, setAgreed] = useState(false);
   const [problem, setProblem] = useState<'' | 'consent' | 'invalid' | 'policy' | 'failed'>('');
   const [busy, setBusy] = useState(false);
@@ -316,7 +318,7 @@ export function AcceptInvite() {
   if (!client) return <Unavailable />;
   if (loading) return null;
 
-  if (!session) {
+  if (!adult || !session) {
     return (
       <Page>
         <PageTitle>{t('family.acceptTitle')}</PageTitle>

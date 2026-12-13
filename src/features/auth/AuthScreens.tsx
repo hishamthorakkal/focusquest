@@ -21,6 +21,7 @@ export function Field({
   onChange,
   autoComplete,
   help,
+  required = true,
 }: {
   label: string;
   type?: string;
@@ -28,6 +29,7 @@ export function Field({
   onChange: (value: string) => void;
   autoComplete: string;
   help?: string;
+  required?: boolean;
 }) {
   const id = useId();
   return (
@@ -43,7 +45,7 @@ export function Field({
         autoComplete={autoComplete}
         aria-describedby={help ? `${id}-help` : undefined}
         className={input}
-        required
+        required={required}
       />
       {help && (
         <p id={`${id}-help`} className="text-base">
@@ -119,7 +121,7 @@ function useReturnPath() {
 
 export function SignIn() {
   const { t } = useTranslation();
-  const { client, session, redirectError } = useAuth();
+  const { client, adult, device, redirectError } = useAuth();
   const navigate = useNavigate();
   const returnPath = useReturnPath();
   const [email, setEmail] = useState('');
@@ -128,7 +130,7 @@ export function SignIn() {
   const [busy, setBusy] = useState(false);
 
   if (!client) return <Unavailable />;
-  if (session) return <Navigate to={returnPath} replace />;
+  if (adult) return <Navigate to={returnPath} replace />;
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -144,6 +146,7 @@ export function SignIn() {
     <Page>
       <PageTitle>{t('auth.signInTitle')}</PageTitle>
       {redirectError && <Message kind="error">{t('auth.linkFailed')}</Message>}
+      {device && <Message kind="info">{t('devices.signInEndsChildMode')}</Message>}
       <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
         <Field label={t('auth.email')} type="email" value={email} onChange={setEmail} autoComplete="email" />
         <Field label={t('auth.password')} type="password" value={password} onChange={setPassword} autoComplete="current-password" />
@@ -164,7 +167,7 @@ export function SignIn() {
 
 export function SignUp() {
   const { t } = useTranslation();
-  const { client, session } = useAuth();
+  const { client, adult } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [problem, setProblem] = useState<'' | 'email' | 'password' | 'failed'>('');
@@ -172,7 +175,7 @@ export function SignUp() {
   const [busy, setBusy] = useState(false);
 
   if (!client) return <Unavailable />;
-  if (session) return <Navigate to="/account" replace />;
+  if (adult) return <Navigate to="/account" replace />;
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -317,7 +320,7 @@ const ageBands = ['5-6', '7-8', '9-10'] as const;
 
 export function Account() {
   const { t } = useTranslation();
-  const { client, session, loading } = useAuth();
+  const { client, session, adult, loading } = useAuth();
   const [children, setChildren] = useState<ChildRow[] | null>(null);
   const [nickname, setNickname] = useState('');
   const [ageBand, setAgeBand] = useState<(typeof ageBands)[number]>('7-8');
@@ -328,7 +331,7 @@ export function Account() {
   const ageId = useId();
 
   useEffect(() => {
-    if (!client || !session) return;
+    if (!client || !adult) return;
     let active = true;
     void client
       .from('child_profiles')
@@ -342,11 +345,11 @@ export function Account() {
     return () => {
       active = false;
     };
-  }, [client, session, refresh]);
+  }, [client, adult, refresh]);
 
   if (!client) return <Unavailable />;
   if (loading) return null;
-  if (!session) return <Navigate to="/signin" replace />;
+  if (!adult || !session) return <Navigate to="/signin" replace />;
 
   const addChild = async (e: FormEvent) => {
     e.preventDefault();

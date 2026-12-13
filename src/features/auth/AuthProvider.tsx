@@ -5,6 +5,10 @@ import { clearAuthParams, supabase } from '../../services/supabase';
 interface AuthContextValue {
   client: SupabaseClient | null;
   session: Session | null;
+  // A signed-in parent or caregiver, as opposed to a child device's anonymous session.
+  adult: boolean;
+  // A child device: signed in anonymously (plan 15.1). Linked or not; the server decides what it sees.
+  device: boolean;
   loading: boolean;
   // True after arriving from a password reset email, until a new password is set.
   recovering: boolean;
@@ -44,7 +48,16 @@ export function AuthProvider({ children, client = supabase }: { children: ReactN
 
   return (
     <AuthContext.Provider
-      value={{ client, session, loading, recovering, redirectError, finishRecovery: () => setRecovering(false) }}
+      value={{
+        client,
+        session,
+        adult: !!session && !session.user.is_anonymous,
+        device: !!session?.user.is_anonymous,
+        loading,
+        recovering,
+        redirectError,
+        finishRecovery: () => setRecovering(false),
+      }}
     >
       {children}
     </AuthContext.Provider>

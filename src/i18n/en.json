@@ -20,6 +20,7 @@
   },
   "child": {
     "greeting": "Hi, {{name}}!",
+    "greetingNoName": "Hi there!",
     "adventure": "Today's Adventure",
     "routines": "My Routines",
     "feelings": "How I Feel"
@@ -254,6 +255,35 @@
     "acceptIntro": "You're signed in as {{email}}. The invitation works only if it was sent to this address.",
     "inviteInvalid": "This invitation can't be used. It may have expired, been cancelled or used already, or it was sent to a different email. Ask the parent for a new link.",
     "accept": "Accept invitation"
+  },
+  "devices": {
+    "title": "Child's devices",
+    "none": "No device is linked yet.",
+    "unnamed": "Unnamed device",
+    "linkedOn": "linked {{date}}",
+    "revoke": "Unlink",
+    "revokeNamed": "Unlink {{name}}",
+    "linkTitle": "Link a device for child mode",
+    "label": "Device name (optional)",
+    "labelHelp": "For example \"Kitchen tablet\", so you can tell devices apart.",
+    "createCode": "Get a link code",
+    "codeReady": "Link code ready. It works once, within 10 minutes.",
+    "codeLabel": "Link code: {{code}}",
+    "otherDevice": "On your child's device, open FocusQuest, choose \"Set up a child's device\", and type this code.",
+    "useThisDevice": "Use this device for child mode instead",
+    "limit": "Too many devices or waiting codes for this child. Unlink one, or wait 10 minutes.",
+    "setUpTitle": "Set up a child's device",
+    "setUpIntro": "Type the link code a parent or caregiver created for this child. The device will then open child mode for that child only.",
+    "adultSignedIn": "A parent account is signed in on this device. Child mode uses its own session, so you'll be signed out first.",
+    "signOutAndContinue": "Sign out and continue",
+    "codeField": "Link code",
+    "codeInvalid": "That code didn't work. It may be mistyped, already used or older than 10 minutes. Ask for a new one.",
+    "tooMany": "Too many tries on this device. Please wait an hour.",
+    "linkThisDevice": "Link this device",
+    "unlinkedTitle": "This device isn't linked",
+    "unlinkedBody": "A parent unlinked it, or the link ran out. Ask a grown-up to link it again.",
+    "startChildMode": "Start child mode",
+    "signInEndsChildMode": "This device is in child mode. Signing in as a parent ends child mode here; you can link it again afterwards."
   },
   "settings": {
     "title": "Settings",

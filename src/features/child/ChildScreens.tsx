@@ -1,4 +1,6 @@
-import { Link, Outlet } from 'react-router-dom';
+import { Link, Outlet, useOutletContext } from 'react-router-dom';
+import { useLinkedChild, type LinkedChild } from '../devices/useLinkedChild';
+import { DeviceUnlinked } from '../devices/DeviceScreens';
 import { useTranslation } from 'react-i18next';
 import { useSettings } from '../../app/settings';
 import { themes } from '../../themes';
@@ -11,7 +13,10 @@ import { useRewards } from '../rewards/RewardsProvider';
 export function ChildLayout() {
   const { t } = useTranslation();
   const { coins } = useRewards();
+  const linked = useLinkedChild();
   const navLink = 'rounded-xl bg-white px-4 py-3 text-lg font-bold text-ink';
+  if (linked.state === 'loading') return null;
+  if (linked.state === 'unlinked') return <DeviceUnlinked />;
   return (
     <>
       <nav aria-label={t('app.name')} className="flex flex-wrap items-center justify-between gap-3 bg-primary px-4 py-3">
@@ -27,7 +32,7 @@ export function ChildLayout() {
           {t('nav.finish')}
         </Link>
       </nav>
-      <Outlet />
+      <Outlet context={linked} />
     </>
   );
 }
@@ -47,11 +52,14 @@ export function GuideIcon() {
 
 export function ChildHome() {
   const { t } = useTranslation();
+  const linked = useOutletContext<LinkedChild | undefined>();
+  // A linked device greets its own child; offline, the name is left out rather than guessed.
+  const name = linked?.state === 'linked' ? linked.nickname : linked?.state === 'offline' ? null : demoChild.nickname;
   return (
     <Page>
       <div className="flex items-center gap-4">
         <GuideIcon />
-        <PageTitle>{t('child.greeting', { name: demoChild.nickname })}</PageTitle>
+        <PageTitle>{name === null ? t('child.greetingNoName') : t('child.greeting', { name })}</PageTitle>
       </div>
       <BigLink to="/child/adventure">
         <span aria-hidden="true">🧭</span>

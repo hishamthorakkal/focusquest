@@ -9,19 +9,24 @@ import { PRIVACY_NOTICE_VERSION } from '../auth/policy';
 
 export function Landing() {
   const { t } = useTranslation();
-  const { client, session } = useAuth();
+  const { client, adult, device } = useAuth();
   return (
     <Page>
       <PageTitle>{t('app.name')}</PageTitle>
       <p className="text-2xl font-semibold">{t('app.tagline')}</p>
       <p className="text-lg">{t('landing.intro')}</p>
-      <BigLink to="/child">{t('landing.child')}</BigLink>
+      <BigLink to="/child">{device ? t('devices.startChildMode') : t('landing.child')}</BigLink>
       <BigLink to="/parent" variant="secondary">
         {t('landing.parent')}
       </BigLink>
       {client && (
-        <BigLink to={session ? '/account' : '/signin'} variant="secondary">
-          {session ? t('auth.accountTitle') : t('auth.parentSignIn')}
+        <BigLink to={adult ? '/account' : '/signin'} variant="secondary">
+          {adult ? t('auth.accountTitle') : t('auth.parentSignIn')}
+        </BigLink>
+      )}
+      {client && !device && (
+        <BigLink to="/link-device" variant="secondary">
+          {t('devices.setUpTitle')}
         </BigLink>
       )}
     </Page>
