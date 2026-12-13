@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Link, Outlet, useOutletContext } from 'react-router-dom';
 import { useLinkedChild, type LinkedChild } from '../devices/useLinkedChild';
 import { DeviceUnlinked } from '../devices/DeviceScreens';
@@ -14,6 +15,12 @@ export function ChildLayout() {
   const { t } = useTranslation();
   const { coins } = useRewards();
   const linked = useLinkedChild();
+  const { settings, update } = useSettings();
+  const profileTheme = linked.state === 'linked' ? linked.theme : null;
+  // A linked device shows the world chosen in the child's profile.
+  useEffect(() => {
+    if (profileTheme && profileTheme !== settings.theme) update({ theme: profileTheme });
+  }, [profileTheme, settings.theme, update]);
   const navLink = 'rounded-xl bg-white px-4 py-3 text-lg font-bold text-ink';
   if (linked.state === 'loading') return null;
   if (linked.state === 'unlinked') return <DeviceUnlinked />;

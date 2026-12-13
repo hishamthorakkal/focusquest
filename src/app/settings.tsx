@@ -7,6 +7,8 @@ export interface Settings {
   language: Language;
   theme: ThemeId;
   reduceMotion: boolean;
+  // Larger text everywhere: the whole interface is sized in rem, so this scales it all.
+  largeText: boolean;
 }
 
 const storageKey = 'fq.settings.v1';
@@ -16,7 +18,7 @@ function systemPrefersReducedMotion() {
 }
 
 export function loadSettings(): Settings {
-  const defaults: Settings = { language: 'en', theme: 'wild', reduceMotion: systemPrefersReducedMotion() };
+  const defaults: Settings = { language: 'en', theme: 'wild', reduceMotion: systemPrefersReducedMotion(), largeText: false };
   try {
     const stored: unknown = JSON.parse(localStorage.getItem(storageKey) ?? 'null');
     if (typeof stored !== 'object' || stored === null) return defaults;
@@ -25,6 +27,7 @@ export function loadSettings(): Settings {
       language: typeof s.language === 'string' && s.language in languages ? (s.language as Language) : defaults.language,
       theme: typeof s.theme === 'string' && s.theme in themes ? (s.theme as ThemeId) : defaults.theme,
       reduceMotion: typeof s.reduceMotion === 'boolean' ? s.reduceMotion : defaults.reduceMotion,
+      largeText: typeof s.largeText === 'boolean' ? s.largeText : defaults.largeText,
     };
   } catch {
     return defaults;
@@ -47,6 +50,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     root.lang = settings.language;
     root.dataset.theme = settings.theme;
     root.classList.toggle('reduce-motion', settings.reduceMotion);
+    root.classList.toggle('large-text', settings.largeText);
     try {
       localStorage.setItem(storageKey, JSON.stringify(settings));
     } catch {

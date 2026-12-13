@@ -7,6 +7,7 @@ import { useAuth } from './AuthProvider';
 import { ConsentCheck, Field, Message, SubmitButton, Unavailable, input, textLink } from './AuthScreens';
 import { PRIVACY_NOTICE_VERSION } from './policy';
 import { ChildDevices } from '../devices/DeviceScreens';
+import { ChildSummary } from '../onboarding/ChildSummary';
 
 interface Guardian {
   parent_id: string;
@@ -106,6 +107,7 @@ export function ChildDetails() {
     <Page>
       <PageTitle>{child.nickname}</PageTitle>
       <p className="text-lg">{t('auth.ageBandValue', { band: child.age_band })}</p>
+      <ChildSummary childId={childId} nickname={child.nickname} isOwner={isOwner} />
       <GuardianList childId={childId} guardians={guardians} isOwner={isOwner} onChange={reload} />
       <ChildDevices childId={childId} isOwner={isOwner} myId={session.user.id} />
       {isOwner && <InviteCaregiver childId={childId} onInvited={reload} />}

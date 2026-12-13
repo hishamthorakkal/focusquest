@@ -290,7 +290,81 @@
     "language": "Language",
     "theme": "Adventure world",
     "motion": "Reduce motion",
-    "motionHelp": "Turns off animations."
+    "motionHelp": "Turns off animations.",
+    "largeText": "Larger text",
+    "largeTextHelp": "Makes all text and buttons bigger.",
+    "themeFromProfile": "This device shows the adventure world chosen in the child's profile. A grown-up can change it."
+  },
+  "onboarding": {
+    "stepOf": "Step {{current}} of {{total}}",
+    "worldTitle": "Choose {{name}}'s world together",
+    "worldIntro": "Ask your child which world they like. You can change it later.",
+    "worldChoice": "{{world}}, with {{guide}}",
+    "saving": "Saving…",
+    "aboutTitle": "About {{name}}",
+    "aboutIntro": "Everything here is optional. It helps FocusQuest suggest suitable activities later. Choose only what you're comfortable sharing; there is no test and no diagnosis.",
+    "groups": {
+      "interests": "Enjoys",
+      "strengths": "Strengths",
+      "difficulties": "Finds hard",
+      "supports": "Already helps"
+    },
+    "options": {
+      "interests": {
+        "robots": "Robots",
+        "animals": "Animals",
+        "drawing": "Drawing",
+        "building": "Building things",
+        "nature": "Nature",
+        "cars": "Cars and trains",
+        "music": "Music",
+        "stories": "Stories",
+        "sports": "Sports and games",
+        "space": "Space"
+      },
+      "strengths": {
+        "curious": "Curious",
+        "creative": "Creative",
+        "kind": "Kind",
+        "energetic": "Energetic",
+        "funny": "Funny",
+        "helpful": "Helpful",
+        "determined": "Determined",
+        "goodMemory": "Good memory"
+      },
+      "difficulties": {
+        "startingTasks": "Starting tasks",
+        "stayingFocused": "Staying focused",
+        "finishingTasks": "Finishing tasks",
+        "transitions": "Moving between activities",
+        "mornings": "Getting ready in the morning",
+        "bedtime": "Bedtime",
+        "homework": "Homework",
+        "bigFeelings": "Big feelings",
+        "waitingTurns": "Waiting and taking turns",
+        "screenEndings": "Stopping screen time"
+      },
+      "supports": {
+        "visualSchedule": "Picture schedule",
+        "timers": "Timers",
+        "checklists": "Checklists",
+        "rewardChart": "Reward chart",
+        "schoolSupport": "Support at school",
+        "professionalSupport": "Support from a professional"
+      }
+    },
+    "saveAndContinue": "Save and continue",
+    "skip": "Skip for now",
+    "readyTitle": "{{name}} is ready",
+    "readyBody": "Next, link a device so {{name}} can use child mode, or invite another adult who helps.",
+    "toChildPage": "Go to {{name}}'s page",
+    "nothingShared": "Nothing shared yet.",
+    "edit": "Change world or details"
+  },
+  "feelingsLog": {
+    "title": "Recent check-ins",
+    "none": "No check-ins in the last 14 days.",
+    "note": "Every feeling is okay. These are for understanding, not for scoring."
   },
   "themes": {
     "wild": { "name": "Wild Explorers", "guide": "Moss" },

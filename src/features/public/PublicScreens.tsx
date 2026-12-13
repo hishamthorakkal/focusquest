@@ -36,7 +36,9 @@ export function Landing() {
 export function SettingsScreen() {
   const { t } = useTranslation();
   const { settings, update } = useSettings();
+  const { device } = useAuth();
   const motionId = useId();
+  const textId = useId();
   return (
     <Page>
       <PageTitle>{t('settings.title')}</PageTitle>
@@ -55,6 +57,10 @@ export function SettingsScreen() {
         ))}
       </fieldset>
 
+      {device ? (
+        // On a child's device the world comes from the child's profile, chosen with a grown-up.
+        <p className="text-lg">{t('settings.themeFromProfile')}</p>
+      ) : (
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-2 text-2xl font-bold">{t('settings.theme')}</legend>
         {(Object.keys(themes) as ThemeId[]).map((id) => (
@@ -69,6 +75,7 @@ export function SettingsScreen() {
           </BigButton>
         ))}
       </fieldset>
+      )}
 
       <div className="flex items-center gap-4 rounded-2xl border-2 border-primary bg-white px-5 py-4">
         <input
@@ -84,6 +91,23 @@ export function SettingsScreen() {
             {t('settings.motion')}
           </label>
           <p id={`${motionId}-help`}>{t('settings.motionHelp')}</p>
+        </div>
+      </div>
+
+      <div className="flex items-center gap-4 rounded-2xl border-2 border-primary bg-white px-5 py-4">
+        <input
+          id={textId}
+          type="checkbox"
+          checked={settings.largeText}
+          onChange={(e) => update({ largeText: e.target.checked })}
+          aria-describedby={`${textId}-help`}
+          className="size-8 accent-[var(--fq-primary)]"
+        />
+        <div>
+          <label htmlFor={textId} className="text-xl font-bold">
+            {t('settings.largeText')}
+          </label>
+          <p id={`${textId}-help`}>{t('settings.largeTextHelp')}</p>
         </div>
       </div>
     </Page>

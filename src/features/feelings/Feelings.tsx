@@ -1,14 +1,35 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { feelingOptions, helpOptions } from '../../demo/fixtures';
+import { feelingOptions, helpOptions, type FeelingCode, type HelpChoice } from './codes';
 import { BigButton, BigLink, Page, PageTitle } from '../../components/ui';
+import { useAuth } from '../auth/AuthProvider';
 
 // Every feeling is accepted the same way; choosing help is optional (plan section 5, emotional wellbeing).
-// The demo keeps the choice in memory only. The real check-in stores coded values, never free text.
+// On a linked child device the check-in is sent as coded values, never free text. In the demo it stays
+// in memory. The child never sees an upload problem: a check-in that fails to send is simply not
+// stored (the offline outbox that retries it arrives in week 11).
 export function Feelings() {
   const { t } = useTranslation();
-  const [feeling, setFeeling] = useState<string | null>(null);
+  const { client, device } = useAuth();
+  const [feeling, setFeeling] = useState<FeelingCode | null>(null);
   const [helpChosen, setHelpChosen] = useState(false);
+
+  const choose = (help: HelpChoice) => {
+    setHelpChosen(true);
+    if (client && device && feeling) {
+      void client
+        .rpc('record_feeling', {
+          p_id: crypto.randomUUID(),
+          p_feeling: feeling,
+          p_help: help,
+          p_client_time: new Date().toISOString(),
+        })
+        .then(
+          () => undefined,
+          () => undefined,
+        );
+    }
+  };
 
   if (helpChosen) {
     return (
@@ -24,7 +45,7 @@ export function Feelings() {
       <Page>
         <PageTitle>{t('feelings.helpTitle')}</PageTitle>
         {helpOptions.map((id) => (
-          <BigButton key={id} onClick={() => setHelpChosen(true)} variant="secondary">
+          <BigButton key={id} onClick={() => choose(id)} variant="secondary">
             {t(`feelings.help.${id}`)}
           </BigButton>
         ))}

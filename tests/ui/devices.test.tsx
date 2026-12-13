@@ -46,6 +46,7 @@ function fakeClient({
     const query = {
       select: () => query,
       eq: (column: string, value: unknown) => (filters.push([column, value]), query),
+      gte: () => query,
       order: () => query,
       maybeSingle: async () => (failing ? { data: null, error: { message: 'offline' } } : { data: rows()[0] ?? null, error: null }),
       then: (resolve: (value: unknown) => void) => resolve({ data: rows(), error: null }),

@@ -7,16 +7,7 @@ export const demoMissionSteps = ['watch', 'find', 'open', 'try'] as const;
 
 export const demoRoutineSteps = ['wake', 'wash', 'dress', 'bag'] as const;
 
-export const feelingOptions = [
-  { id: 'happy', icon: '😊' },
-  { id: 'calm', icon: '😌' },
-  { id: 'worried', icon: '😟' },
-  { id: 'cross', icon: '😠' },
-  { id: 'tired', icon: '🥱' },
-  { id: 'notSure', icon: '🤔' },
-] as const;
-
-export const helpOptions = ['adult', 'quiet', 'move', 'nothing'] as const;
+// Feelings codes are real data codes now: see src/features/feelings/codes.ts.
 
 // Illustrative figures from plan section 14; not expected treatment outcomes.
 // A null value means no observations yet and is shown as missing, never as zero.

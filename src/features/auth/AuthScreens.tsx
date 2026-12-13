@@ -321,13 +321,13 @@ const ageBands = ['5-6', '7-8', '9-10'] as const;
 export function Account() {
   const { t } = useTranslation();
   const { client, session, adult, loading } = useAuth();
+  const navigate = useNavigate();
   const [children, setChildren] = useState<ChildRow[] | null>(null);
   const [nickname, setNickname] = useState('');
   const [ageBand, setAgeBand] = useState<(typeof ageBands)[number]>('7-8');
   const [agreed, setAgreed] = useState(false);
   const [problem, setProblem] = useState<'' | 'nickname' | 'consent' | 'policy' | 'limit' | 'failed' | 'load'>('');
   const [busy, setBusy] = useState(false);
-  const [refresh, setRefresh] = useState(0);
   const ageId = useId();
 
   useEffect(() => {
@@ -345,7 +345,7 @@ export function Account() {
     return () => {
       active = false;
     };
-  }, [client, adult, refresh]);
+  }, [client, adult]);
 
   if (!client) return <Unavailable />;
   if (loading) return null;
@@ -357,7 +357,7 @@ export function Account() {
     if (trimmed.length < 1 || trimmed.length > 30) return setProblem('nickname');
     if (!agreed) return setProblem('consent');
     setBusy(true);
-    const { error } = await client.rpc('create_child', {
+    const { data, error } = await client.rpc('create_child', {
       p_nickname: trimmed,
       p_age_band: ageBand,
       p_theme: 'wild',
@@ -368,10 +368,8 @@ export function Account() {
       const known: Record<string, typeof problem> = { P0001: 'limit', '23514': 'nickname', P0003: 'policy' };
       return setProblem(known[error.code] ?? 'failed');
     }
-    setProblem('');
-    setNickname('');
-    setAgreed(false);
-    setRefresh((n) => n + 1);
+    // Straight on to onboarding for the new child.
+    navigate(`/account/child/${data as string}/setup`);
   };
 
   return (

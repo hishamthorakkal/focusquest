@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../auth/AuthProvider';
+import { themes, type ThemeId } from '../../themes';
 
 // What child mode is showing on this device:
 //   demo      no backend, or no device session: the synthetic demo child
@@ -9,13 +10,13 @@ import { useAuth } from '../auth/AuthProvider';
 export type LinkedChild =
   | { state: 'demo' }
   | { state: 'loading' }
-  | { state: 'linked'; nickname: string }
+  | { state: 'linked'; nickname: string; theme: ThemeId }
   | { state: 'unlinked' }
   | { state: 'offline' };
 
 export function useLinkedChild(): LinkedChild {
   const { client, device, loading } = useAuth();
-  const [result, setResult] = useState<{ nickname: string } | null | 'error' | undefined>(undefined);
+  const [result, setResult] = useState<{ nickname: string; theme: string } | null | 'error' | undefined>(undefined);
 
   useEffect(() => {
     if (!client || !device) return;
@@ -23,10 +24,10 @@ export function useLinkedChild(): LinkedChild {
     // Row level security returns only the one child this device is linked to, or nothing.
     void client
       .from('child_profiles')
-      .select('nickname')
+      .select('nickname, theme')
       .maybeSingle()
       .then(({ data, error }) => {
-        if (active) setResult(error ? 'error' : (data as { nickname: string } | null));
+        if (active) setResult(error ? 'error' : (data as { nickname: string; theme: string } | null));
       });
     return () => {
       active = false;
@@ -37,5 +38,7 @@ export function useLinkedChild(): LinkedChild {
   if (!client || !device) return { state: 'demo' };
   if (result === undefined) return { state: 'loading' };
   if (result === 'error') return { state: 'offline' };
-  return result ? { state: 'linked', nickname: result.nickname } : { state: 'unlinked' };
+  if (!result) return { state: 'unlinked' };
+  const theme = result.theme in themes ? (result.theme as ThemeId) : 'wild';
+  return { state: 'linked', nickname: result.nickname, theme };
 }

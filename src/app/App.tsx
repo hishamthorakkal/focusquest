@@ -12,6 +12,7 @@ import { RewardsProvider } from '../features/rewards/RewardsProvider';
 import { AuthProvider } from '../features/auth/AuthProvider';
 import { AcceptInvite, ChildDetails } from '../features/auth/FamilyScreens';
 import { LinkDevice } from '../features/devices/DeviceScreens';
+import { Setup } from '../features/onboarding/Setup';
 import {
   Account,
   ForgotPassword,
@@ -67,6 +68,7 @@ export function AppRoutes() {
         <Route path="reset" element={<ResetPassword />} />
         <Route path="account" element={<Account />} />
         <Route path="account/child/:childId" element={<ChildDetails />} />
+        <Route path="account/child/:childId/setup" element={<Setup />} />
         <Route path="invite/:token" element={<AcceptInvite />} />
         <Route path="link-device" element={<LinkDevice />} />
         <Route path="settings" element={<SettingsScreen />} />

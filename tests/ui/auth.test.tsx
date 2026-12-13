@@ -24,7 +24,18 @@ function fakeClient({ signedIn = false, children = [] as Children } = {}) {
     list.push({ id: `c${list.length}`, nickname: args.p_nickname, age_band: args.p_age_band, theme: 'wild' });
     return { data: 'new-id', error: null };
   });
-  const from = vi.fn(() => ({ select: () => ({ order: async () => ({ data: [...list], error: null }) }) }));
+  // Chainable like supabase-js; every query answers with the child list (enough for these screens).
+  const from = vi.fn(() => {
+    const query = {
+      select: () => query,
+      eq: () => query,
+      gte: () => query,
+      order: () => query,
+      maybeSingle: async () => ({ data: null, error: null }),
+      then: (resolve: (value: unknown) => void) => resolve({ data: [...list], error: null }),
+    };
+    return query;
+  });
   return { client: { auth, rpc, from } as unknown as SupabaseClient, auth, rpc };
 }
 
@@ -132,7 +143,8 @@ describe('account', () => {
       p_theme: 'wild',
       p_consent_version: PRIVACY_NOTICE_VERSION,
     });
-    expect(await screen.findByText('Ravi · 9-10 years')).toBeInTheDocument();
+    // Adding a child goes straight to onboarding; tests/ui/onboarding.test.tsx covers that flow.
+    await waitFor(() => expect(rpc).toHaveBeenCalledTimes(1));
   });
 
   it('rejects an empty nickname without contacting the server', async () => {

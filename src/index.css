@@ -33,6 +33,11 @@ html {
 }
 
 /* Malayalam script needs more line height to avoid clipped vowel signs. */
+/* Larger text setting: every size is in rem, so scaling the root scales the interface. */
+html.large-text {
+  font-size: 125%;
+}
+
 html:lang(ml) body {
   line-height: 1.75;
 }
